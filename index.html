@@ -11,7 +11,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <style>
-  /* ===== >>> AJUSTE O LAYOUT AQUI <<< ===== */
   :root{
     --ink:#FFFFFF; --surface:#F6F8FB; --raised:#EEF2F7; --line:#DCE3EC;
     --text:#182231; --muted:#5F6C7E; --muted-2:#93A0B0;
@@ -38,10 +37,17 @@
   .act.ghost{background:none;} .act.danger:hover{border-color:var(--grave);color:var(--grave);} .act.sm{padding:6px 11px;font-size:12px;}
 
   .wrap{max-width:1160px;margin:0 auto;padding:22px;}
-  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
   .stat{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:15px 17px;cursor:pointer;transition:border-color .15s;}
   .stat:hover{border-color:var(--muted-2);} .stat.active{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal) inset;}
   .stat .n{font-family:var(--font-title);font-size:28px;font-weight:700;line-height:1;} .stat .l{font-size:12px;color:var(--muted);margin-top:6px;} .stat .accent{width:26px;height:3px;border-radius:2px;margin-top:10px;}
+
+  .filterbar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin-bottom:20px;}
+  .fb-field{display:flex;flex-direction:column;gap:4px;} .fb-field label{font-size:11px;color:var(--muted);letter-spacing:.02em;}
+  .fb-field select,.fb-field input{background:#fff;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 11px;font-family:inherit;font-size:13.5px;outline:none;min-width:150px;}
+  .fb-field select:focus,.fb-field input:focus{border-color:var(--signal);}
+  .fb-field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235F6C7E' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;}
+  .fb-count{font-size:12px;color:var(--muted);margin-left:auto;align-self:center;}
 
   .ins-title{font-size:13px;font-weight:600;letter-spacing:.05em;color:var(--muted);margin:2px 0 10px;font-family:var(--font-title);}
   .ins-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px;}
@@ -52,12 +58,8 @@
   .ins-txt{font-size:12.5px;line-height:1.35;color:var(--text);} .ins-txt small{color:var(--muted);}
   .ins-empty{font-size:12.5px;color:var(--muted-2);padding:6px 0;}
   .ins-card.full{grid-column:1/-1;}
-  .ins-sub{margin:6px 0 2px 34px;border-left:2px solid var(--line);padding-left:11px;}
-  .ins-of{font-size:12px;color:var(--text);padding:3px 0;display:flex;gap:7px;align-items:center;}
-  .ins-of small{color:var(--muted);}
-  .of-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
   @media(max-width:820px){.ins-grid{grid-template-columns:1fr;}}
-  .list-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;} .list-head h2{font-size:14px;font-weight:600;margin:0;letter-spacing:.05em;color:var(--muted);}
+  .list-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;flex-wrap:wrap;} .list-head h2{font-size:14px;font-weight:600;margin:0;letter-spacing:.05em;color:var(--muted);}
   table.audits{width:100%;border-collapse:collapse;}
   table.audits th{text-align:left;font-size:11px;color:var(--muted-2);font-weight:500;letter-spacing:.04em;padding:0 14px 9px;border-bottom:1px solid var(--line);}
   table.audits td{padding:13px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle;}
@@ -84,9 +86,8 @@
   .result-badge{font-family:var(--font-title);font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:8px;white-space:nowrap;}
   .saved{font-size:11.5px;color:var(--muted-2);display:flex;align-items:center;gap:6px;margin-top:6px;transition:color .3s;} .saved.on{color:var(--conforme);} .saved .tick{width:6px;height:6px;border-radius:50%;background:currentColor;}
 
-  .meta{max-width:1160px;margin:12px auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+  .meta{max-width:1160px;margin:12px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 
-  /* chips de disciplina = navegação + nota */
   .disc-title{max-width:1160px;margin:16px auto 8px;font-family:var(--font-title);font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;}
   .disc-chips{max-width:1160px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;}
   .disc-chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;cursor:pointer;transition:all .13s;display:flex;align-items:center;gap:9px;}
@@ -95,6 +96,7 @@
   .disc-chip .dn{font-family:var(--font-title);font-size:12.5px;font-weight:500;}
   .disc-chip .dv{font-family:var(--font-title);font-size:13px;font-weight:700;}
   .disc-chip.na{opacity:.55;} .disc-chip.na .dv{color:var(--muted-2);}
+  .disc-chip.done{background:rgba(30,157,99,.07);} .disc-chip.done .dn{color:#157a4b;}
 
   .progress-wrap{max-width:1160px;margin:14px auto 0;}
   .progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;} .progress-top .p-lbl{font-size:12.5px;color:var(--muted);} .progress-top .p-lbl b{color:var(--text);font-family:var(--font-title);font-weight:600;}
@@ -108,12 +110,21 @@
   .na-toggle input{width:16px;height:16px;accent-color:var(--signal);}
   .na-note{max-width:1160px;margin:26px auto;text-align:center;color:var(--muted);font-size:14px;padding:30px;background:var(--surface);border:1px dashed var(--line);border-radius:12px;}
 
+  .ref-box{background:rgba(14,157,182,.07);border:1px solid var(--signal-dim);border-radius:10px;padding:11px 14px;margin-top:16px;font-size:12.5px;color:var(--text);}
+  .ref-box b{font-family:var(--font-title);color:#0b7d92;}
+  .ref-box code{font-family:var(--font-title),monospace;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:11.5px;}
+
+  .etapahead{font-family:var(--font-title);font-size:14px;font-weight:700;color:var(--text);margin:24px 0 2px;padding:10px 13px;background:var(--raised);border-radius:9px;display:flex;justify-content:space-between;align-items:center;}
+  .etapahead .ew{font-size:11px;font-weight:500;color:var(--muted);}
   .cathead{font-family:var(--font-title);font-size:11.5px;font-weight:600;letter-spacing:.06em;color:var(--signal);text-transform:uppercase;padding:8px 0;border-bottom:1px solid var(--line);margin-top:16px;}
   .crit{padding:15px 0;border-bottom:1px solid var(--line);}
   .crit-row{display:flex;align-items:flex-start;gap:16px;justify-content:space-between;flex-wrap:wrap;}
-  .crit-text{flex:1;min-width:0;} .crit-text .code{font-family:var(--font-title);font-size:11px;color:var(--muted-2);font-weight:600;margin-right:8px;} .crit-text .ct{font-size:14.5px;}
-  .crit-hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.4;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:7px 10px;}
-  .crit-hint b{color:var(--text);font-weight:600;}
+  .crit-text{flex:1;min-width:0;} .crit-text .ct{font-size:14.5px;}
+  .crit-badges{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;}
+  .cbadge{font-family:var(--font-title);font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:6px;letter-spacing:.02em;}
+  .cbadge.peso{background:rgba(14,157,182,.12);color:#0b7d92;}
+  .cbadge.contr{background:rgba(194,120,28,.14);color:#9a5f14;}
+  .cbadge.info{background:rgba(122,135,152,.16);color:#56606f;}
   .verdicts{display:flex;gap:6px;flex-shrink:0;}
   .vbtn{border:1px solid var(--line);background:#FFFFFF;color:var(--muted);border-radius:8px;padding:8px 13px;font-family:var(--font-title);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .13s;white-space:nowrap;min-width:44px;}
   .vbtn:hover{border-color:var(--muted-2);color:var(--text);}
@@ -122,12 +133,25 @@
   .vbtn.sel-nc{background:rgba(210,59,64,.10);border-color:var(--grave);color:#b32a2f;}
   .nc-extra{width:100%;flex-basis:100%;display:none;flex-direction:column;gap:8px;margin-top:11px;}
   .nc-extra.on{display:flex;}
-  .of-sel{background:#FFF;border:1px solid var(--grave);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:12.5px;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b32a2f' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;}
-  .of-sel.pending{background:rgba(210,59,64,.05);}
   .of-obs{background:#FFF;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:12.5px;resize:vertical;min-height:44px;outline:none;} .of-obs:focus{border-color:var(--signal);} .of-obs::placeholder{color:var(--muted-2);}
 
   .foot{position:fixed;bottom:0;left:0;right:0;z-index:40;background:linear-gradient(0deg,#FFFFFF 60%,rgba(255,255,255,.85));border-top:1px solid var(--line);backdrop-filter:blur(8px);padding:12px 22px;}
   .foot-inner{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap;} .foot .status{display:flex;align-items:center;gap:10px;font-size:13px;} .foot-actions{display:flex;gap:9px;}
+
+  /* admin */
+  .adm-crit{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;}
+  .adm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .adm-code{font-family:var(--font-title);font-size:12px;color:var(--signal);font-weight:600;}
+  .adm-lbl{font-size:11px;color:var(--muted);margin:9px 0 3px;display:block;letter-spacing:.02em;}
+  .adm-crit input,.adm-crit textarea,.adm-crit select{background:#fff;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13.5px;outline:none;}
+  .adm-crit input:focus,.adm-crit textarea:focus,.adm-crit select:focus{border-color:var(--signal);}
+  textarea.adm-t{width:100%;min-height:46px;resize:vertical;}
+  .adm-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px;}
+  .adm-row .adm-cell{display:flex;flex-direction:column;gap:3px;}
+  .adm-row select,.adm-row input{min-width:120px;} .adm-row input.adm-peso{width:90px;min-width:90px;}
+  .adm-row select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235F6C7E' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px;}
+  .adm-rm{background:none;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:6px 10px;cursor:pointer;font-size:12px;font-family:var(--font-title);white-space:nowrap;}
+  .adm-rm:hover{border-color:var(--grave);color:var(--grave);}
 
   dialog{border:1px solid var(--line);background:#FFFFFF;color:var(--text);border-radius:16px;padding:0;max-width:620px;width:94vw;box-shadow:0 20px 60px rgba(24,34,49,.25);}
   dialog::backdrop{background:rgba(24,34,49,.35);}
@@ -155,8 +179,15 @@
       <div class="stat" data-filter="andamento"><div class="n num" id="cAndamento">0</div><div class="l">Em andamento</div><div class="accent" style="background:var(--signal)"></div></div>
       <div class="stat" data-filter="concluida"><div class="n num" id="cConcluida">0</div><div class="l">Concluídas</div><div class="accent" style="background:var(--conforme)"></div></div>
     </div>
+    <div class="filterbar" id="filterbar">
+      <div class="fb-field"><label>Contrato</label><select id="f-contrato"></select></div>
+      <div class="fb-field"><label>Data de</label><input id="f-de" type="date" /></div>
+      <div class="fb-field"><label>Data até</label><input id="f-ate" type="date" /></div>
+      <button class="act ghost sm" id="f-clear">Limpar filtros</button>
+      <span class="fb-count" id="f-count"></span>
+    </div>
     <div id="insHost"></div>
-    <div class="list-head"><h2 id="listTitle">TODAS AS AUDITORIAS</h2><div style="display:flex;gap:8px"><button class="act ghost sm" id="btnRefresh">↻ Atualizar</button><button class="act ghost sm" id="btnExportAll">Exportar tabela geral</button></div></div>
+    <div class="list-head"><h2 id="listTitle">TODAS AS AUDITORIAS</h2><div style="display:flex;gap:8px"><button class="act ghost sm" id="btnAdmin" title="Editar/incluir perguntas (restrito)">⚙ Perguntas</button><button class="act ghost sm" id="btnRefresh">↻ Atualizar</button><button class="act ghost sm" id="btnExportAll">Exportar tabela geral</button></div></div>
     <div id="tableHost"></div>
   </div>
 </div>
@@ -191,6 +222,23 @@
   </div></div>
 </div>
 
+<!-- ==================== ADMIN (restrito) ==================== -->
+<div id="viewAdmin" class="hidden">
+  <header><div class="head-row">
+    <div class="brand"><h1><span class="dot"></span>Gerenciar perguntas <span style="font-size:12px;color:var(--muted);font-weight:400">· restrito</span></h1><p>Edite ou inclua perguntas, pesos e contratos. As alterações valem para toda a equipe.</p></div>
+    <div style="display:flex;gap:8px"><button class="act" id="adm-back">← Painel</button><button class="act primary" id="adm-save">Salvar alterações</button></div>
+  </div></header>
+  <div class="wrap">
+    <div class="filterbar">
+      <div class="fb-field"><label>Disciplina</label><select id="adm-disc"></select></div>
+      <button class="act ghost sm" id="adm-reset">Restaurar padrão desta disciplina</button>
+      <span class="fb-count" id="adm-info"></span>
+    </div>
+    <div id="adm-host"></div>
+    <button class="act" id="adm-addcrit" style="margin-top:14px">+ Nova pergunta nesta disciplina</button>
+  </div>
+</div>
+
 <dialog id="newDlg">
   <div class="dlg-head"><h3>Nova auditoria de projetos</h3><button class="x" id="newClose">&times;</button></div>
   <div class="dlg-body"><div class="dlg-grid">
@@ -202,7 +250,7 @@
 
 <dialog id="expDlg">
   <div class="dlg-head"><h3 id="expTitle">Exportar</h3><button class="x" id="expClose">&times;</button></div>
-  <div class="dlg-body"><p style="color:var(--muted);font-size:13.5px;margin-top:0;">Tabela em CSV (ponto-e-vírgula). Abre no Excel — disciplinas, gestores, notas e ofensores.</p>
+  <div class="dlg-body"><p style="color:var(--muted);font-size:13.5px;margin-top:0;">Tabela em CSV (ponto-e-vírgula). Abre no Excel — disciplinas, pesos, notas e não conformidades.</p>
     <textarea class="exp" id="expArea" readonly></textarea>
     <div class="dlg-actions"><button class="act" id="expDownload">Baixar .csv</button><button class="act primary" id="expCopy">Copiar</button></div>
   </div>
@@ -211,24 +259,25 @@
 <script>
 /* ================================================================
    >>> MODO NUVEM — FIREBASE <<<
-   Cole a databaseURL do seu Realtime Database (pode ser o MESMO
-   projeto Firebase que você já usa; este app grava numa área
-   separada, "auditorias_projetos", sem misturar com as outras).
-   Em branco = salva local no navegador de quem abre.
+   databaseURL do Realtime Database (mesma base do app de projetos).
    ================================================================ */
-const firebaseConfig = { databaseURL: "https://auditoria-de-projetos-default-rtdb.firebaseio.com" };  // ex.: https://seu-projeto-default-rtdb.firebaseio.com
+const firebaseConfig = { databaseURL: "https://auditoria-de-projetos-default-rtdb.firebaseio.com" };
 const CLOUD = !!(firebaseConfig.databaseURL && window.firebase);
 let fdb=null; if(CLOUD){ try{ firebase.initializeApp(firebaseConfig); fdb=firebase.database(); }catch(e){ console.error(e); } }
 
 /* ================================================================
    LISTAS SUSPENSAS — edite com seus valores reais
    ================================================================ */
-const CONTRATOS = ["Localiza","Santander","Itaú","Zamp","AutoZone","TIVIO"];
+const CONTRATOS = ["Localiza","Santander","Itaú","Zamp","C&A","AutoZone","TIVIO"];
 const COORD_PADRAO = [];
 
+/* >>> SENHA DO MODO ADMINISTRADOR (editar/incluir perguntas) — troque aqui <<<
+   Trava "leve": impede a edição no dia a dia. Quem abrir o código-fonte
+   consegue ver a senha; segurança total exigiria login/servidor. */
+const ADMIN_PASS = "projetos@2026";
+
 /* ================================================================
-   DISCIPLINAS (blocos) e CRITÉRIOS (aplicados a cada disciplina)
-   gr=grave -1,00 · mo=moderado -0,67 · le=leve -0,33
+   DISCIPLINAS
    ================================================================ */
 const DISCIPLINAS = [
   {id:"ARQ", nome:"Arquitetura"}, {id:"EST", nome:"Estrutura"},
@@ -236,47 +285,108 @@ const DISCIPLINAS = [
   {id:"EEN", nome:"Entrada de Energia"}, {id:"HID", nome:"Hidráulica"},
   {id:"GAS", nome:"Gás"}, {id:"PPCI",nome:"PPCI"}, {id:"ARC", nome:"Ar Comprimido"}
 ];
-const gr=t=>({t,i:"grave"}), mo=t=>({t,i:"moderado"}), le=t=>({t,i:"leve"});
-/* ----- Normas e foco de avaliação do critério Q1, por disciplina ----- */
-const Q1_DISC = {
-  ARQ: {norma:"NBR 9050, NBR 13531 e NBR 13532", aval:"rotas acessíveis, sanitário PCD, rampas e desníveis, e a representação conforme as normas de projeto"},
-  EST: {norma:"NBR 6118, NBR 8800 e NBR 6120", aval:"dimensionamento de concreto/aço, cargas adotadas e detalhamento conforme as normas"},
-  HVAC:{norma:"NBR 16401 e NBR 14679", aval:"carga térmica, vazões/renovação de ar e a representação de equipamentos e dutos"},
-  ELE: {norma:"NBR 5410 e NBR 5419", aval:"dimensionamento de circuitos, proteções, aterramento e SPDA"},
-  EEN: {norma:"NBR 5410, NBR 14039 e norma da concessionária", aval:"padrão de entrada, dimensionamento e conformidade com a concessionária local"},
-  HID: {norma:"NBR 5626 e NBR 8160", aval:"dimensionamento das redes, caimentos, ventilação e a representação"},
-  GAS: {norma:"NBR 15526", aval:"dimensionamento, materiais, ventilação e distâncias de segurança"},
-  PPCI:{norma:"NBR 13714, NBR 9077, NBR 17240 e IT do Corpo de Bombeiros", aval:"rotas de fuga, sistemas de combate e detecção e conformidade com as ITs aplicáveis"},
-  ARC: {norma:"NBR 12176 e boas práticas de ar comprimido", aval:"dimensionamento da rede, pontos de consumo, tratamento do ar e a representação"}
+
+/* ----- Contratos específicos (código da planilha -> nome do contrato) ----- */
+const CONTR_MAP={LOC:"Localiza",ZAMP:"Zamp",STD:"Santander",ITAU:"Itaú","C&A":"C&A"};
+const CONTR_CODES=["Todos","LOC","ZAMP","STD","ITAU","C&A"];
+
+/* ================================================================
+   ARQUITETURA — base completa da planilha CHECKLIST_AUDITORIA
+   etapa: Processo (peso de bloco 1) / Produto (peso de bloco 2)
+   peso = peso da questão (coluna B); contrato = "Todos" ou código
+   ================================================================ */
+const q=(id,etapa,cat,peso,contrato,t)=>({id,etapa,cat,peso,contrato,t});
+const ARQ_CRIT=[
+  /* ---- PROCESSO ---- */
+  q("ARQ-LV1","Processo","Levantamento",2,"Todos","LV: Nomenclatura correta"),
+  q("ARQ-LV2","Processo","Levantamento",1,"Todos","LV: Carimbo correto com assinatura da Sheila"),
+  q("ARQ-LV3","Processo","Levantamento",5,"Todos","LV: Carimbo indicando revisão compatível com tabela de revisão e nomenclatura de arquivo"),
+  q("ARQ-LV4","Processo","Levantamento",5,"Todos","LV: Versões de levantamento atualizadas — Página do cliente | ACC | FAST"),
+  q("ARQ-LV5","Processo","Levantamento",3,"Todos","FAST: E-mail / Arquivo de entrega (Levantamento)"),
+  q("ARQ-LV6","Processo","Levantamento",5,"Todos","FAST: Preenchimento do checklist (Levantamento)"),
+  q("ARQ-LV7","Processo","Levantamento",3,"Todos","FAST: Justificativa de atraso / revisão / motivo / solicitante / tempo de revisão (Levantamento)"),
+
+  q("ARQ-EP1","Processo","Estudo Conceitual",2,"Todos","EP: Nomenclatura correta"),
+  q("ARQ-EP2","Processo","Estudo Conceitual",1,"Todos","EP: Carimbo correto com assinatura da Sheila"),
+  q("ARQ-EP3","Processo","Estudo Conceitual",5,"Todos","EP: Carimbo indicando revisão compatível com tabela de revisão e nomenclatura de arquivo"),
+  q("ARQ-EP4","Processo","Estudo Conceitual",5,"Todos","EP: Versões de projetos atualizadas — Página do cliente | ACC | FAST"),
+  q("ARQ-EP5","Processo","Estudo Conceitual",3,"Todos","FAST: E-mail / Arquivo de entrega (Estudo Conceitual)"),
+  q("ARQ-EP6","Processo","Estudo Conceitual",5,"Todos","FAST: Preenchimento do checklist (Estudo Conceitual)"),
+  q("ARQ-EP7","Processo","Estudo Conceitual",3,"Todos","FAST: Justificativa de atraso / revisão / motivo / solicitante / tempo de revisão (Estudo Conceitual)"),
+
+  q("ARQ-EX1","Processo","Projeto Executivo",2,"Todos","EXE: Nomenclatura correta"),
+  q("ARQ-EX2","Processo","Projeto Executivo",1,"Todos","EXE: Carimbo correto com assinatura da Sheila"),
+  q("ARQ-EX3","Processo","Projeto Executivo",5,"Todos","EXE: Carimbo indicando revisão compatível com tabela de revisão e nomenclatura de arquivo"),
+  q("ARQ-EX4","Processo","Projeto Executivo",5,"Todos","EXE: Versões de projetos atualizadas — Página do cliente | ACC | FAST"),
+  q("ARQ-EX5","Processo","Projeto Executivo",3,"Todos","ACC: Documentos salvos — versão do Revit salva a cada revisão de projeto"),
+  q("ARQ-EX6","Processo","Projeto Executivo",2,"Todos","ACC: Registro de todo histórico do processo via ACC (antigo diário do processo)"),
+  q("ARQ-EX7","Processo","Projeto Executivo",5,"Todos","RRT salva no Página do cliente | ACC"),
+  q("ARQ-EX8","Processo","Projeto Executivo",5,"Todos","Lista Mestra salva na Página do cliente | ACC | FAST"),
+  q("ARQ-EX9","Processo","Projeto Executivo",3,"Todos","FAST: E-mail de entrega (Executivo)"),
+  q("ARQ-EX10","Processo","Projeto Executivo",5,"Todos","FAST: Preenchimento correto do checklist (Executivo)"),
+  q("ARQ-EX11","Processo","Projeto Executivo",3,"Todos","FAST: Justificativa de atraso / revisão / motivo / solicitante / tempo de revisão (Executivo)"),
+
+  /* ---- PRODUTO ---- */
+  q("ARQ-CP1","Produto","Compatibilização",5,"Todos","Problemas criados e fechados no ACC (responsabilidade arquitetura)"),
+  q("ARQ-CP2","Produto","Compatibilização",0,"Todos","Problemas abertos alterados para “em revisão” ou fechados no ACC (responsabilidade instalações) — somente auditorias de complementares"),
+
+  q("ARQ-DOC1","Produto","Documentação",5,"Todos","Memorial descritivo na mesma revisão do projeto"),
+  q("ARQ-DOC2","Produto","Documentação",3,"Todos","Tabela de revisão com descrição de cada item alterado (não deve ser “conforme solicitado”)"),
+  q("ARQ-DOC3","Produto","Documentação",2,"Todos","Notas unificadas (observações, notas, notas gerais)"),
+  q("ARQ-DOC4","Produto","Documentação",5,"Todos","Legendas corretas e preenchidas"),
+  q("ARQ-DOC5","Produto","Documentação",5,"Todos","Tabelas completas e preenchidas"),
+  q("ARQ-DOC6","Produto","Documentação",4,"Todos","Tabelas e imagens sem sobreposição"),
+  q("ARQ-DOC7","Produto","Documentação",4,"Todos","Descrição completa dos acabamentos na tabela (forro, parede, piso, rodapé e soleira)"),
+  q("ARQ-DOC8","Produto","Documentação",5,"Todos","Todas as pranchas elaboradas (demolição, civil, layout, forro, piso, acabamentos, comunicação visual, fachada, cortes)"),
+  q("ARQ-DOC9","Produto","Documentação",3,"Todos","Indicação de paginação de piso e forro (quando aplicável)"),
+  q("ARQ-DOC10","Produto","Documentação",2,"LOC","QR code — Tour virtual"),
+  q("ARQ-DOC11","Produto","Documentação",2,"LOC","QR code — Projeto"),
+
+  q("ARQ-NOR1","Produto","Atendimento a Norma",5,"Todos","Rampas e escadas (cota de nível início e fim, larguras cotadas e inclinação indicada)"),
+  q("ARQ-NOR2","Produto","Atendimento a Norma",4,"Todos","Guarda-corpos — altura mínima (1,10 m) e detalhados"),
+  q("ARQ-NOR3","Produto","Atendimento a Norma",4,"Todos","Corrimão com alturas indicadas (70 e 92 cm)"),
+  q("ARQ-NOR4","Produto","Atendimento a Norma",5,"Todos","Desníveis indicados em todo o projeto com cota de nível"),
+  q("ARQ-NOR5","Produto","Atendimento a Norma",5,"Todos","Ampliação de sanitário acessível"),
+  q("ARQ-NOR6","Produto","Atendimento a Norma",4,"Todos","Identificação de balcões / atendimento acessíveis"),
+  q("ARQ-NOR7","Produto","Atendimento a Norma",5,"Todos","Rotas acessíveis, circulações e acessos minimamente cotados"),
+  q("ARQ-NOR8","Produto","Atendimento a Norma",4,"Todos","Piso tátil indicado conforme padrão do cliente")
+];
+/* Referência de nomenclatura por contrato (ajuda ao auditor; não é pontuada) */
+const ARQ_REFS={
+  "Localiza":"LOC-CE-SN-MARACANAÚ-ARQ-PE-FLH-100-IMP",
+  "Zamp":"BKB_FC_SP_SHOP ECO VALLE LORENA_EX_ARQ_001_DEMOLIÇÃO_R02",
+  "Santander":"001-3747-PITUBA-BA-EXE-ARQ-0001-R00-202605-43213",
+  "Itaú":"6350-AQ-E (executivo) / 6350-AQ-B (levantamento) / 6350-AQ-S (estudo) / 6350-AQ-LO (histórico)",
+  "C&A":"C&A | Pato Branco Shopping | CEA-0000-SHPATOBRANCO-03 | Start de projeto"
 };
-const Q1_OF=[le(`Falha de representação sem impacto normativo (simbologia/legenda)`),mo(`Desatendimento parcial da norma, sem risco técnico direto`),gr(`Desatendimento de norma com impacto técnico/segurança`)];
 
-/* ----- Critérios de PROCESSO (iguais para todas as disciplinas) ----- */
-const CRIT_PROC = [
-  {id:"P1", sub:"Processo", t:`Documento entregue na revisão vigente e com nomenclatura padronizada`, of:[le(`Nomenclatura ou formato do arquivo fora do padrão`),mo(`Documento sem carimbo/selo de revisão ou data de emissão`),gr(`Documento em revisão não vigente (versão superada em uso)`)]},
-  {id:"P2", sub:"Processo", t:`Entrega realizada dentro do prazo definido ou com justificativa válida`, of:[le(`Atraso de até 2 dias sem justificativa válida`),mo(`Atraso de 3 a 15 dias sem justificativa válida`),gr(`Atraso superior a 15 dias sem justificativa válida`)]},
-  {id:"P3", sub:"Processo", t:`Estrutura, status e diário do processo refletem a real situação da entrega`, of:[le(`Diário do processo desatualizado (registros em atraso)`),mo(`Campo ISO/SGQ não preenchido ou incoerente`),gr(`Status incorreto ou fora da ordem cronológica (mascara a real situação)`)]},
-  {id:"P4", sub:"Processo", t:`Documentos obrigatórios da etapa presentes (ART/RRT, memorial, lista de pranchas)`, of:[le(`Lista de pranchas desatualizada ou incompleta`),mo(`Memorial descritivo ausente ou incompleto`),gr(`ART/RRT não localizada no processo`)]}
-];
-/* ----- Critérios de PRODUTO após o Q1 (iguais para todas) ----- */
-const CRIT_PROD = [
-  {id:"Q2", sub:"Produto", t:`Compatibilização com as demais disciplinas (clashes)`,
-   hint:`<b>Verificar no ACC</b> se o conflito foi registrado como ISSUE e se foi resolvido/encerrado. Coordenadores/supervisores devem considerar: ISSUE criada? responsável e disciplina definidos? solução aplicada no projeto? ISSUE encerrada com evidência?`,
-   of:[gr(`Conflito de compatibilização não tratado`)]},
-  {id:"Q3", sub:"Produto", t:`Quantitativos e especificações coerentes com o projeto`, of:[le(`Pequena divergência de quantitativo sem impacto de custo/execução`),mo(`Especificação de material/equipamento ausente ou incoerente`),gr(`Quantitativos divergentes com impacto de custo/execução`)]},
-  {id:"Q4", sub:"Produto", t:`Pranchas completas e legíveis (cotas, escalas, legendas e níveis)`, of:[le(`Falha de diagramação sem prejuízo técnico`),mo(`Cotas, escalas ou legendas ausentes/ilegíveis`),gr(`Ausência de informação essencial à execução (nível, cota crítica, detalhe)`)]}
-];
-/* monta os blocos: cada disciplina = Processo + Q1 (específico da disciplina) + demais Produto */
-const GRUPOS = DISCIPLINAS.map(d=>{
-  const q=Q1_DISC[d.id]||{norma:"normas técnicas da disciplina",aval:"a representação conforme as normas"};
-  const Q1={id:"Q1", sub:"Produto", t:`Projeto representado conforme as normas técnicas da disciplina — ${q.norma}`, hint:`<b>O que avaliar:</b> ${q.aval}.`, of:Q1_OF};
-  const crit=[...CRIT_PROC, Q1, ...CRIT_PROD].map(c=>({...c, id:d.id+"-"+c.id}));
-  return { id:d.id, nome:d.nome, crit };
-});
+/* ----- Demais disciplinas: base genérica (3 veredictos, peso 1) ----- */
+const Q1_DISC = {
+  EST: "NBR 6118, NBR 8800 e NBR 6120", HVAC:"NBR 16401 e NBR 14679",
+  ELE: "NBR 5410 e NBR 5419", EEN: "NBR 5410, NBR 14039 e norma da concessionária",
+  HID: "NBR 5626 e NBR 8160", GAS: "NBR 15526",
+  PPCI:"NBR 13714, NBR 9077, NBR 17240 e IT do Corpo de Bombeiros",
+  ARC: "NBR 12176 e boas práticas de ar comprimido"
+};
+function genericCrit(did){
+  const norma=Q1_DISC[did]||"normas técnicas da disciplina";
+  return [
+    q(did+"-P1","Processo","Processo",1,"Todos","Documento entregue na revisão vigente e com nomenclatura padronizada"),
+    q(did+"-P2","Processo","Processo",1,"Todos","Entrega dentro do prazo definido ou com justificativa válida"),
+    q(did+"-P3","Processo","Processo",1,"Todos","Estrutura, status e diário do processo refletem a real situação da entrega"),
+    q(did+"-P4","Processo","Processo",1,"Todos","Documentos obrigatórios da etapa presentes (ART/RRT, memorial, lista de pranchas)"),
+    q(did+"-Q1","Produto","Produto",1,"Todos","Projeto representado conforme as normas técnicas da disciplina — "+norma),
+    q(did+"-Q2","Produto","Produto",1,"Todos","Compatibilização com as demais disciplinas (clashes registrados e resolvidos no ACC)"),
+    q(did+"-Q3","Produto","Produto",1,"Todos","Quantitativos e especificações coerentes com o projeto"),
+    q(did+"-Q4","Produto","Produto",1,"Todos","Pranchas completas e legíveis (cotas, escalas, legendas e níveis)")
+  ];
+}
 
-const DISCOUNT={grave:1.00,moderado:0.67,leve:0.33};
-const IMPLABEL={grave:"Grave",moderado:"Moderado",leve:"Leve"};
+/* monta GRUPOS: ARQ usa a base da planilha; demais, a genérica */
+const GRUPOS = DISCIPLINAS.map(d=>({ id:d.id, nome:d.nome, crit:(d.id==="ARQ"?ARQ_CRIT:genericCrit(d.id)).map(c=>({...c})) }));
+
 const BASE=3;
+const PESO_BLOCO={Processo:1, Produto:2};  /* peso do bloco na nota da disciplina */
 const BANDS=[
   {min:2.95,label:"Excelente",color:"#1E9D63",bg:"rgba(30,157,99,.14)"},
   {min:2.6, label:"Ótimo",    color:"#0E9DB6",bg:"rgba(14,157,182,.12)"},
@@ -284,33 +394,84 @@ const BANDS=[
   {min:1.5, label:"Ruim",     color:"#DB6B2E",bg:"rgba(219,107,46,.14)"},
   {min:-99, label:"Péssimo",  color:"#D23B40",bg:"rgba(210,59,64,.12)"}
 ];
-const STORE_KEY="auditoria_projetos_v1";
+const STORE_KEY="auditoria_projetos_v2";
 const FB_ROOT="auditorias_projetos";
 const STATUS_LABEL={aberta:"Aberta",andamento:"Em andamento",concluida:"Concluída"};
+const SAVED_CLOUD="Salvo na nuvem · compartilhado", SAVED_LOCAL="Progresso salvo automaticamente", SAVE_ERR="Não foi possível salvar";
 
 /* ---------------------------------------------------------------- */
-let store={audits:{},coordenadores:null,contratos:null};
+let store={audits:{},coordenadores:null,contratos:null,modelos:null};
 let currentId=null, dashFilter="todas", activeDisc=null;
+let fContrato="", fDe="", fAte="";
+let admDraft=null, admDisc="ARQ";
 const $=s=>document.querySelector(s);
 const hasStore=(typeof window.storage!=="undefined"&&window.storage);
 const uid=()=>"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmt=n=>n.toFixed(2).replace('.',',');
 const band=n=>BANDS.find(b=>n>=b.min);
 
-/* ---- persistência: Firebase (nuvem) + fallback local ---- */
-let saveTimer=null;
-async function fbLoadAll(){ const snap=await fdb.ref(FB_ROOT).once("value"); const val=snap.val()||{}; const out={audits:{},coordenadores:null,contratos:null};
-  if(val.audits) Object.values(val.audits).forEach(s=>{ try{ const a=JSON.parse(s); out.audits[a.id]=a; }catch(e){} });
+/* ===== Perguntas editáveis (admin): snapshot + override ===== */
+function modelosSnapshot(){ const o={}; GRUPOS.forEach(g=>{ o[g.id]=g.crit.map(c=>({id:c.id,etapa:c.etapa,cat:c.cat||"",peso:+c.peso||0,contrato:c.contrato||"Todos",t:c.t})); }); return o; }
+const MODELOS_DEFAULT = modelosSnapshot();
+function cloneCrit(c){ return {id:c.id,etapa:(c.etapa==="Produto"?"Produto":"Processo"),cat:c.cat||"",peso:+c.peso||0,contrato:c.contrato||"Todos",t:c.t}; }
+function applyModelosOverride(ov){
+  GRUPOS.forEach(g=>{ g.crit=MODELOS_DEFAULT[g.id].map(cloneCrit); });
+  if(ov){ GRUPOS.forEach(g=>{ const arr=ov[g.id]; if(Array.isArray(arr)&&arr.length) g.crit=arr.map(cloneCrit); }); }
+}
+
+/* ---- persistência ---- */
+let saveTimers={};
+function auditToNode(a){ return {id:a.id,createdAt:a.createdAt||Date.now(),finalized:!!a.finalized,
+  meta:a.meta||{},answers:a.answers||{},auditores:a.auditores||{},coordDisc:a.coordDisc||{},gestores:a.gestores||{},na:a.na||{},concluded:a.concluded||{}}; }
+function normalizeAudit(raw){
+  let a=null, old=false;
+  if(typeof raw==="string"){ try{ a=JSON.parse(raw); old=true; }catch(e){ return null; } }
+  else if(raw&&typeof raw==="object"){ a=raw; }
+  if(!a||!a.id) return null;
+  a.meta=a.meta||{}; a.answers=a.answers||{}; a.auditores=a.auditores||{}; a.coordDisc=a.coordDisc||{}; a.gestores=a.gestores||{}; a.na=a.na||{}; a.concluded=a.concluded||{}; a.finalized=!!a.finalized;
+  a.__old=old; return a;
+}
+async function fbLoadAll(){
+  const snap=await fdb.ref(FB_ROOT).once("value"); const val=snap.val()||{};
+  const out={audits:{},coordenadores:null,contratos:null,modelos:null}; const oldIds=[];
+  if(val.audits) Object.values(val.audits).forEach(raw=>{ const a=normalizeAudit(raw); if(a){ if(a.__old)oldIds.push(a.id); delete a.__old; out.audits[a.id]=a; } });
   if(val.coordenadores){ try{ out.coordenadores=JSON.parse(val.coordenadores); }catch(e){} }
-  if(val.contratos){ try{ out.contratos=JSON.parse(val.contratos); }catch(e){} } return out; }
-async function fbSetAudit(a){ await fdb.ref(FB_ROOT+"/audits/"+a.id).set(JSON.stringify(a)); }
+  if(val.contratos){ try{ out.contratos=JSON.parse(val.contratos); }catch(e){} }
+  if(val.modelos){ try{ out.modelos=JSON.parse(val.modelos); }catch(e){} }
+  /* migração: audits antigos (string) -> nós granulares */
+  oldIds.forEach(id=>{ try{ fdb.ref(FB_ROOT+"/audits/"+id).set(auditToNode(out.audits[id])); }catch(e){} });
+  return out;
+}
+async function fbSetAudit(a){ await fdb.ref(FB_ROOT+"/audits/"+a.id).set(auditToNode(a)); }
 async function fbDelAudit(id){ await fdb.ref(FB_ROOT+"/audits/"+id).remove(); }
+function fbField(id,path,value){ return fdb.ref(FB_ROOT+"/audits/"+id+"/"+path).set(value===undefined?null:value); }
 async function fbSetCoords(c){ await fdb.ref(FB_ROOT+"/coordenadores").set(JSON.stringify(c)); }
 async function fbSetContratos(c){ await fdb.ref(FB_ROOT+"/contratos").set(JSON.stringify(c)); }
-function fbSubscribe(){ fdb.ref(FB_ROOT+"/audits").on("value",snap=>{ const val=snap.val()||{}; const ids=new Set();
-  Object.values(val).forEach(s=>{ try{ const a=JSON.parse(s); ids.add(a.id); if(a.id!==currentId) store.audits[a.id]=a; }catch(e){} });
-  Object.keys(store.audits).forEach(id=>{ if(id!==currentId && !ids.has(id)) delete store.audits[id]; });
-  if(!$("#viewDash").classList.contains("hidden")) renderDash(); }); }
+async function fbSetModelos(m){ await fdb.ref(FB_ROOT+"/modelos").set(JSON.stringify(m)); }
+
+function mergeCurrent(remote){
+  const loc=store.audits[currentId]; if(!loc)return;
+  Object.assign(loc.meta, remote.meta||{});
+  ["answers","auditores","coordDisc","gestores"].forEach(k=>{ const r=remote[k]||{}; loc[k]=loc[k]||{}; Object.keys(r).forEach(kk=>loc[k][kk]=r[kk]); });
+  loc.na=remote.na||{};
+  loc.concluded=remote.concluded||{};
+  loc.finalized=!!remote.finalized;
+}
+function onRemoteCurrent(){
+  paintAll();
+  const ae=document.activeElement;
+  const typing=ae&&$("#critHost")&&$("#critHost").contains(ae)&&/^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName);
+  if(!typing && store.audits[currentId]) renderDisc(store.audits[currentId]);
+}
+function fbSubscribe(){
+  const ref=fdb.ref(FB_ROOT+"/audits");
+  const upsert=snap=>{ const a=normalizeAudit(snap.val()); if(!a)return; delete a.__old;
+    if(a.id!==currentId){ store.audits[a.id]=a; } else { mergeCurrent(a); onRemoteCurrent(); }
+    if(!$("#viewDash").classList.contains("hidden")) renderDash(); };
+  ref.on("child_added",upsert);
+  ref.on("child_changed",upsert);
+  ref.on("child_removed",snap=>{ const id=snap.key; if(id&&id!==currentId){ delete store.audits[id]; if(!$("#viewDash").classList.contains("hidden")) renderDash(); } });
+}
 async function localSaveAll(){ if(hasStore) await window.storage.set(STORE_KEY,JSON.stringify(store)); else localStorage.setItem(STORE_KEY,JSON.stringify(store)); }
 async function loadStore(){
   try{
@@ -320,11 +481,27 @@ async function loadStore(){
   }catch(e){ if(CLOUD) alert("Não consegui conectar ao Firebase. Confira a databaseURL e as regras do Realtime Database."); }
   if(!store.coordenadores) store.coordenadores=COORD_PADRAO.slice();
   if(!store.contratos) store.contratos=CONTRATOS.slice();
+  applyModelosOverride(store.modelos);
 }
-function scheduleSave(){ flashSaving(); clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ if(currentId) persistAudit(currentId); else persistCoords(); },450); }
-async function persistAudit(id){ const a=store.audits[id]; if(!a)return; try{ if(CLOUD) await fbSetAudit(a); else await localSaveAll(); flashSaved(CLOUD?"Salvo na nuvem · compartilhado":"Progresso salvo automaticamente"); }catch(e){ flashSaved("Não foi possível salvar",true); } }
+
+/* grava um campo específico (nuvem: nó granular; local: store inteiro) */
+function persistField(path,value,immediate){
+  flashSaving(); const id=currentId; if(!id)return;
+  const run=()=>{ if(CLOUD){ fbField(id,path,value).then(()=>flashSaved(SAVED_CLOUD)).catch(()=>flashSaved(SAVE_ERR,true)); }
+    else { localSaveAll().then(()=>flashSaved(SAVED_LOCAL)).catch(()=>flashSaved(SAVE_ERR,true)); } };
+  clearTimeout(saveTimers[path]);
+  if(immediate) run(); else saveTimers[path]=setTimeout(run,450);
+}
+function saveCell(a,cid){ persistField("answers/"+cid, a.answers[cid], true); }
+function saveCellObs(a,cid){ persistField("answers/"+cid, a.answers[cid], false); }
+function saveMeta(a,k,immediate){ persistField("meta/"+k, a.meta[k]||"", immediate); }
+function saveMap(a,map,gid,immediate){ persistField(map+"/"+gid, a[map][gid]||"", immediate); }
+function saveNA(a,gid){ persistField("na/"+gid, a.na[gid]?true:null, true); }
+function saveFinalized(a){ persistField("finalized", !!a.finalized, true); }
+async function persistAudit(id){ const a=store.audits[id]; if(!a)return; try{ if(CLOUD) await fbSetAudit(a); else await localSaveAll(); flashSaved(CLOUD?SAVED_CLOUD:SAVED_LOCAL); }catch(e){ flashSaved(SAVE_ERR,true); } }
 async function persistCoords(){ try{ if(CLOUD) await fbSetCoords(store.coordenadores); else await localSaveAll(); }catch(e){} }
 async function persistContratos(){ try{ if(CLOUD) await fbSetContratos(store.contratos); else await localSaveAll(); }catch(e){} }
+async function persistModelos(){ try{ if(CLOUD) await fbSetModelos(store.modelos); else await localSaveAll(); }catch(e){} }
 async function persistDelete(id){ try{ if(CLOUD) await fbDelAudit(id); else await localSaveAll(); }catch(e){} }
 function flashSaving(){ const i=$("#savedInd"); if(!i)return; i.classList.remove("on"); $("#savedTxt").textContent="Salvando…"; }
 function flashSaved(t,err){ const i=$("#savedInd"); if(!i)return; i.classList.toggle("on",!err); $("#savedTxt").textContent=t; }
@@ -334,45 +511,72 @@ function fillSelect(el,opts,val){ el.innerHTML=""; opts.forEach(o=>{ const op=do
 function disc(id){ return GRUPOS.find(g=>g.id===id); }
 function isNA(a,id){ return !!(a.na&&a.na[id]); }
 function discAplic(a){ return GRUPOS.filter(g=>!isNA(a,g.id)); }
-function cell(a,cid){ if(!a.answers[cid]) a.answers[cid]={v:null,of:null,obs:""}; return a.answers[cid]; }
-function getCell(a,cid){ return a.answers[cid]||{v:null,of:null,obs:""}; }
-function discNotaSub(a,g,sub){ let d=0; g.crit.forEach(c=>{ if(c.sub!==sub)return; const x=getCell(a,c.id); if(x.v==="nc"&&x.of!=null&&c.of[x.of]) d+=DISCOUNT[c.of[x.of].i]; }); return Math.max(0,BASE-d); }
-function discNota(a,g){ return (discNotaSub(a,g,"Processo")+discNotaSub(a,g,"Produto"))/2; }
-function mediaSub(a,sub){ const ds=discAplic(a); if(!ds.length) return BASE; return ds.reduce((s,g)=>s+discNotaSub(a,g,sub),0)/ds.length; }
+function cell(a,cid){ if(!a.answers[cid]) a.answers[cid]={v:null,obs:""}; return a.answers[cid]; }
+function getCell(a,cid){ return a.answers[cid]||{v:null,obs:""}; }
+function aplicaContrato(c,contrato){ if(!c.contrato||c.contrato==="Todos") return true; return CONTR_MAP[c.contrato]===contrato; }
+/* questões visíveis (contrato) e pontuáveis (peso>0) */
+function critsVis(a,g){ return g.crit.filter(c=>aplicaContrato(c,a.meta.contrato)); }
+function critsScore(a,g){ return critsVis(a,g).filter(c=>(+c.peso)>0); }
+
+function notaBloco(a,g,etapa){
+  const cs=critsScore(a,g).filter(c=>c.etapa===etapa);
+  let tot=0,nc=0;
+  cs.forEach(c=>{ const v=getCell(a,c.id).v; if(v==="na")return; tot+=(+c.peso); if(v==="nc")nc+=(+c.peso); });
+  if(tot<=0) return BASE;
+  return BASE*(1-nc/tot);
+}
+function discNota(a,g){
+  const np=notaBloco(a,g,"Processo"), npr=notaBloco(a,g,"Produto");
+  return (np*PESO_BLOCO.Processo + npr*PESO_BLOCO.Produto)/(PESO_BLOCO.Processo+PESO_BLOCO.Produto);
+}
+function mediaSubRaw(a,etapa){ const ds=discAplic(a); if(!ds.length) return BASE; return ds.reduce((s,g)=>s+notaBloco(a,g,etapa),0)/ds.length; }
 function notaGeral(a){ const ds=discAplic(a); if(!ds.length) return BASE; return ds.reduce((s,g)=>s+discNota(a,g),0)/ds.length; }
-function totalCells(a){ return discAplic(a).reduce((n,g)=>n+g.crit.length,0); }
-function answeredCells(a){ let n=0; discAplic(a).forEach(g=>g.crit.forEach(c=>{ if(getCell(a,c.id).v) n++; })); return n; }
-function pendingOf(a){ let n=0; discAplic(a).forEach(g=>g.crit.forEach(c=>{ const x=getCell(a,c.id); if(x.v==="nc"&&x.of==null) n++; })); return n; }
-function statusOf(a){ if(a.finalized) return "concluida"; return answeredCells(a)===0?"aberta":"andamento"; }
+function totalCells(a){ return discAplic(a).reduce((n,g)=>n+critsScore(a,g).length,0); }
+function answeredCells(a){ let n=0; discAplic(a).forEach(g=>critsScore(a,g).forEach(c=>{ if(getCell(a,c.id).v) n++; })); return n; }
+function ncCount(a){ let n=0; discAplic(a).forEach(g=>critsVis(a,g).forEach(c=>{ if(getCell(a,c.id).v==="nc") n++; })); return n; }
+function discConcluida(a,gid){ return !!(a.concluded&&a.concluded[gid]); }
+function allDiscConcluded(a){ const ds=discAplic(a); return ds.length>0 && ds.every(g=>discConcluida(a,g.id)); }
+function nConcluded(a){ return discAplic(a).filter(g=>discConcluida(a,g.id)).length; }
+function statusOf(a){ if(allDiscConcluded(a)) return "concluida"; return (answeredCells(a)===0 && nConcluded(a)===0)?"aberta":"andamento"; }
 function ref(a){ return a.meta.contrato||a.meta.proc||"Projeto"; }
 
-/* ==== Destaques: disciplinas com menores notas + maiores ofensores ==== */
-function insights(){
+/* ==== filtros ==== */
+function filteredList(){
+  return Object.values(store.audits).filter(a=>{
+    if(fContrato && (a.meta.contrato||"")!==fContrato) return false;
+    const dt=a.meta.data||"";
+    if(fDe && (!dt || dt<fDe)) return false;
+    if(fAte && (!dt || dt>fAte)) return false;
+    return true;
+  });
+}
+
+/* ==== Destaques ==== */
+function insights(list){
   const acc={};
-  Object.values(store.audits).forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; if(answeredCells(a)===0)return; if(!acc[g.id])acc[g.id]={s:0,n:0,nome:g.nome}; acc[g.id].s+=discNota(a,g); acc[g.id].n++; }); });
+  list.forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; if(answeredCells(a)===0)return; if(!acc[g.id])acc[g.id]={s:0,n:0,nome:g.nome}; acc[g.id].s+=discNota(a,g); acc[g.id].n++; }); });
   const menores=Object.values(acc).filter(x=>x.n>0).map(x=>({nome:x.nome,media:x.s/x.n})).sort((a,b)=>a.media-b.media).slice(0,6);
-  const ofc={};
-  Object.values(store.audits).forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; g.crit.forEach(c=>{ const x=getCell(a,c.id); if(x.v==="nc"&&x.of!=null&&c.of[x.of]){ const o=c.of[x.of]; if(!ofc[o.t])ofc[o.t]={n:0,imp:o.i}; ofc[o.t].n++; } }); }); });
-  const ofens=Object.entries(ofc).sort((a,b)=>b[1].n-a[1].n).slice(0,6).map(([t,v])=>({t,n:v.n,imp:v.imp}));
-  return {menores,ofens};
+  /* ofensor macro = categoria da questão */
+  const mac={};
+  list.forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; critsVis(a,g).forEach(c=>{ if(getCell(a,c.id).v==="nc"){ const k=c.cat||g.nome; mac[k]=(mac[k]||0)+1; } }); }); });
+  const ofens=Object.entries(mac).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>({t,n}));
+  /* questões com mais NC */
+  const cq={};
+  list.forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; critsVis(a,g).forEach(c=>{ if(getCell(a,c.id).v==="nc"){ cq[c.t]=(cq[c.t]||0)+1; } }); }); });
+  const crits=Object.entries(cq).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>({t,n}));
+  return {menores,ofens,crits};
 }
-function critInsights(){
-  const map={};
-  Object.values(store.audits).forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; g.crit.forEach(c=>{ const x=getCell(a,c.id); if(x.v==="nc"){ if(!map[c.t])map[c.t]={n:0,of:{}}; map[c.t].n++; if(x.of!=null&&c.of[x.of]){ const o=c.of[x.of]; if(!map[c.t].of[o.t])map[c.t].of[o.t]={n:0,imp:o.i}; map[c.t].of[o.t].n++; } } }); }); });
-  return Object.entries(map).sort((a,b)=>b[1].n-a[1].n).slice(0,6).map(([t,v])=>({t,n:v.n,of:Object.entries(v.of).sort((x,y)=>y[1].n-x[1].n).map(([ot,ov])=>({t:ot,n:ov.n,imp:ov.imp}))}));
-}
-function renderInsights(){
-  const host=$("#insHost"); if(!host)return; const {menores,ofens}=insights(); const crits=critInsights();
+function renderInsights(list){
+  const host=$("#insHost"); if(!host)return; const {menores,ofens,crits}=insights(list);
   if(!menores.length && !ofens.length && !crits.length){ host.innerHTML=""; return; }
-  const IMPCOL={grave:"#D23B40",moderado:"#C2781C",leve:"#A88F12"};
   let h=`<div class="ins-title">DESTAQUES</div><div class="ins-grid">`;
   h+=`<div class="ins-card"><div class="ins-h" style="color:#DB6B2E">Disciplinas com menores notas</div>`;
   if(!menores.length) h+=`<div class="ins-empty">Sem avaliações ainda.</div>`;
   else menores.forEach(m=>{ const bd=band(m.media); h+=`<div class="ins-item"><span class="ins-tag" style="background:${bd.color}">${fmt(m.media)}</span><span class="ins-txt">${m.nome} <small>· ${bd.label}</small></span></div>`; });
-  h+=`</div><div class="ins-card"><div class="ins-h" style="color:#D23B40">Maiores ofensores</div>`;
+  h+=`</div><div class="ins-card"><div class="ins-h" style="color:#D23B40">Maiores ofensores (macro)</div>`;
   if(!ofens.length) h+=`<div class="ins-empty">Nenhuma não conformidade registrada.</div>`;
-  else ofens.forEach(o=>{ h+=`<div class="ins-item"><span class="ins-tag" style="background:${IMPCOL[o.imp]}">${o.n}×</span><span class="ins-txt">${o.t} <small>· ${IMPLABEL[o.imp]}</small></span></div>`; });
-  h+=`</div><div class="ins-card full"><div class="ins-h" style="color:#0b7d92">Critérios com mais não conformidades</div>`;
+  else ofens.forEach(o=>{ h+=`<div class="ins-item"><span class="ins-tag" style="background:#D23B40">${o.n}×</span><span class="ins-txt">${o.t}</span></div>`; });
+  h+=`</div><div class="ins-card full"><div class="ins-h" style="color:#0b7d92">Questões com mais não conformidades</div>`;
   if(!crits.length) h+=`<div class="ins-empty">Nenhuma não conformidade registrada.</div>`;
   else crits.forEach(c=>{ h+=`<div class="ins-item"><span class="ins-tag" style="background:#0b7d92">${c.n}×</span><span class="ins-txt">${c.t}</span></div>`; });
   host.innerHTML=h+`</div></div>`;
@@ -380,17 +584,19 @@ function renderInsights(){
 
 /* ================= DASHBOARD ================= */
 function renderDash(){
-  renderInsights();
-  const list=Object.values(store.audits).sort((x,y)=>y.createdAt-x.createdAt);
+  const all=filteredList();
+  renderInsights(all);
+  const list=all.slice().sort((x,y)=>y.createdAt-x.createdAt);
   const c={todas:list.length,aberta:0,andamento:0,concluida:0}; list.forEach(a=>c[statusOf(a)]++);
   $("#cTodas").textContent=c.todas;$("#cAberta").textContent=c.aberta;$("#cAndamento").textContent=c.andamento;$("#cConcluida").textContent=c.concluida;
   document.querySelectorAll(".stat").forEach(s=>s.classList.toggle("active",s.dataset.filter===dashFilter));
   $("#listTitle").textContent=dashFilter==="todas"?"TODAS AS AUDITORIAS":STATUS_LABEL[dashFilter].toUpperCase();
+  const fc=$("#f-count"); if(fc){ fc.textContent=(fContrato||fDe||fAte)?`${list.length} auditoria(s) no filtro`:""; }
   const rows=dashFilter==="todas"?list:list.filter(a=>statusOf(a)===dashFilter);
   const host=$("#tableHost");
-  if(!rows.length){ host.innerHTML=`<div class="empty"><p>Nenhuma auditoria ${dashFilter==="todas"?"criada ainda":"neste status"}.</p>${dashFilter==="todas"?'<button class="act primary" onclick="document.getElementById(\'btnNew\').click()">+ Criar a primeira</button>':''}</div>`; return; }
+  if(!rows.length){ host.innerHTML=`<div class="empty"><p>Nenhuma auditoria ${dashFilter==="todas"?"neste filtro":"neste status"}.</p>${dashFilter==="todas"?'<button class="act primary" onclick="document.getElementById(\'btnNew\').click()">+ Criar a primeira</button>':''}</div>`; return; }
   let h=`<table class="audits"><thead><tr><th>Contrato / Processo</th><th class="hide-sm">Data</th><th>Progresso</th><th>Média geral</th><th>Status</th><th></th></tr></thead><tbody>`;
-  rows.forEach(a=>{ const st=statusOf(a),n=notaGeral(a),pct=Math.round(answeredCells(a)/(totalCells(a)||1)*100),bd=band(n);
+  rows.forEach(a=>{ const st=statusOf(a),n=notaGeral(a),tot=totalCells(a)||1,pct=Math.round(answeredCells(a)/tot*100),bd=band(n);
     h+=`<tr class="row" data-open="${a.id}">
       <td class="contract-cell">${ref(a)}<div class="sub-cell">${a.meta.proc?("Proc. "+a.meta.proc):""}</div></td>
       <td class="hide-sm sub-cell">${a.meta.data?a.meta.data.split("-").reverse().join("/"):"—"}</td>
@@ -415,22 +621,21 @@ function openAudit(id){
   bindMeta(a); renderChips(a); renderDisc(a); paintAll();
 }
 function bindMeta(a){
-  const set=(id,k,extra)=>{ const el=$(id); el.oninput=el.onchange=()=>{ a.meta[k]=el.value; scheduleSave(); if(extra)extra(); }; };
-  set("#m-proc","proc",()=>{$("#aTitle").textContent="Projetos — "+ref(a);}); set("#m-data","data");
-  set("#m-contrato","contrato",()=>{$("#aTitle").textContent="Projetos — "+ref(a);});
-  $("#m-contratoadd").onclick=()=>addContrato($("#m-contrato"),v=>{a.meta.contrato=v;$("#aTitle").textContent="Projetos — "+ref(a);scheduleSave();});
+  const pr=$("#m-proc"); pr.oninput=()=>{ a.meta.proc=pr.value; saveMeta(a,"proc"); $("#aTitle").textContent="Projetos — "+ref(a); };
+  const dt=$("#m-data"); dt.oninput=dt.onchange=()=>{ a.meta.data=dt.value; saveMeta(a,"data",true); };
+  const co=$("#m-contrato"); co.onchange=()=>{ a.meta.contrato=co.value; saveMeta(a,"contrato",true); $("#aTitle").textContent="Projetos — "+ref(a); renderChips(a); renderDisc(a); paintAll(); };
+  $("#m-contratoadd").onclick=()=>addContrato($("#m-contrato"),v=>{a.meta.contrato=v;saveMeta(a,"contrato",true);$("#aTitle").textContent="Projetos — "+ref(a);renderChips(a);renderDisc(a);paintAll();});
 }
 function addContrato(sel,cb){ const nome=(prompt("Nome do novo contrato:")||"").trim(); if(!nome)return; if(!store.contratos.includes(nome)) store.contratos.push(nome); persistContratos(); fillSelect(sel,store.contratos,nome); if(cb)cb(nome); }
-function addCoord(sel,cb){ const nome=(prompt("Nome do novo coordenador:")||"").trim(); if(!nome)return; if(!store.coordenadores.includes(nome)) store.coordenadores.push(nome); persistCoords(); fillSelect(sel,store.coordenadores,nome); if(cb)cb(nome); }
 
 function renderChips(a){
   const host=$("#discChips"); host.innerHTML="";
-  GRUPOS.forEach(g=>{ const na=isNA(a,g.id); const np=discNotaSub(a,g,"Processo"),npr=discNotaSub(a,g,"Produto");
-    const b=document.createElement("button"); b.className="disc-chip"+(g.id===activeDisc?" active":"")+(na?" na":"");
-    b.innerHTML=`<span class="dn">${g.nome}</span>`+(na
+  GRUPOS.forEach(g=>{ const na=isNA(a,g.id); const np=notaBloco(a,g,"Processo"),npr=notaBloco(a,g,"Produto"); const concl=discConcluida(a,g.id);
+    const b=document.createElement("button"); b.className="disc-chip"+(g.id===activeDisc?" active":"")+(na?" na":"")+(concl&&!na?" done":"");
+    b.innerHTML=`<span class="dn">${concl&&!na?"✓ ":""}${g.nome}</span>`+(na
       ? `<span class="dv" style="color:var(--muted-2)">N/A</span>`
       : `<span class="dv" style="color:${band(np).color}" title="Processo">P ${fmt(np)}</span><span class="dv" style="color:${band(npr).color}" title="Produto">Pr ${fmt(npr)}</span>`);
-    b.onclick=()=>{ activeDisc=g.id; renderChips(a); renderDisc(a); window.scrollTo({top:0,behavior:"smooth"}); };
+    b.onclick=()=>{ activeDisc=g.id; renderDisc(a); paintAll(); window.scrollTo({top:0,behavior:"smooth"}); };
     host.appendChild(b); });
 }
 function renderDisc(a){
@@ -442,38 +647,51 @@ function renderDisc(a){
     <div class="disc-gestor field"><label>Gestor — ${g.nome}</label><input id="d-gestor" placeholder="Nome do gestor" value="${(a.gestores&&a.gestores[g.id])||""}"></div>
     <label class="na-toggle"><input type="checkbox" id="d-na" ${isNA(a,g.id)?"checked":""}> Disciplina não se aplica a este projeto</label>`;
   host.appendChild(header);
-  const aud=header.querySelector("#d-auditor"); aud.oninput=()=>{ if(!a.auditores)a.auditores={}; a.auditores[g.id]=aud.value; scheduleSave(); };
-  const gest=header.querySelector("#d-gestor"); gest.oninput=()=>{ if(!a.gestores)a.gestores={}; a.gestores[g.id]=gest.value; scheduleSave(); };
+  const aud=header.querySelector("#d-auditor"); aud.oninput=()=>{ if(!a.auditores)a.auditores={}; a.auditores[g.id]=aud.value; saveMap(a,"auditores",g.id); };
+  const gest=header.querySelector("#d-gestor"); gest.oninput=()=>{ if(!a.gestores)a.gestores={}; a.gestores[g.id]=gest.value; saveMap(a,"gestores",g.id); };
   const coordSel=header.querySelector("#d-coord");
   function fillCoord(sel,val){ sel.innerHTML='<option value="">— coordenador —</option>'+store.coordenadores.map(c=>`<option>${c}</option>`).join(""); sel.value=val||""; }
   fillCoord(coordSel,(a.coordDisc&&a.coordDisc[g.id])||"");
-  coordSel.onchange=()=>{ if(!a.coordDisc)a.coordDisc={}; a.coordDisc[g.id]=coordSel.value; scheduleSave(); };
-  header.querySelector("#d-coordadd").onclick=()=>{ const nome=(prompt("Nome do novo coordenador:")||"").trim(); if(!nome)return; if(!store.coordenadores.includes(nome)) store.coordenadores.push(nome); persistCoords(); if(!a.coordDisc)a.coordDisc={}; a.coordDisc[g.id]=nome; fillCoord(coordSel,nome); scheduleSave(); };
-  const naChk=header.querySelector("#d-na"); naChk.onchange=()=>{ if(!a.na)a.na={}; if(naChk.checked)a.na[g.id]=true; else delete a.na[g.id]; scheduleSave(); renderChips(a); renderDisc(a); paintAll(); };
+  coordSel.onchange=()=>{ if(!a.coordDisc)a.coordDisc={}; a.coordDisc[g.id]=coordSel.value; saveMap(a,"coordDisc",g.id,true); };
+  header.querySelector("#d-coordadd").onclick=()=>{ const nome=(prompt("Nome do novo coordenador:")||"").trim(); if(!nome)return; if(!store.coordenadores.includes(nome)) store.coordenadores.push(nome); persistCoords(); if(!a.coordDisc)a.coordDisc={}; a.coordDisc[g.id]=nome; fillCoord(coordSel,nome); saveMap(a,"coordDisc",g.id,true); };
+  const naChk=header.querySelector("#d-na"); naChk.onchange=()=>{ if(!a.na)a.na={}; if(naChk.checked)a.na[g.id]=true; else delete a.na[g.id]; saveNA(a,g.id); renderChips(a); renderDisc(a); paintAll(); };
 
-  if(isNA(a,g.id)){ const n=document.createElement("div"); n.className="na-note"; n.textContent="Esta disciplina está marcada como \u201cnão se aplica\u201d e não entra na média geral. Desmarque acima para avaliá-la."; host.appendChild(n); appendBack(host); return; }
+  if(isNA(a,g.id)){ const n=document.createElement("div"); n.className="na-note"; n.textContent="Esta disciplina está marcada como “não se aplica” e não entra na média geral. Desmarque acima para avaliá-la."; host.appendChild(n); appendBack(host); return; }
 
-  let lastSub=null;
-  g.crit.forEach(c=>{
-    if(c.sub!==lastSub){ const ch=document.createElement("div"); ch.className="cathead"; ch.textContent=c.sub; host.appendChild(ch); lastSub=c.sub; }
+  /* referência de nomenclatura (ARQ) */
+  if(g.id==="ARQ" && a.meta.contrato && ARQ_REFS[a.meta.contrato]){
+    const rb=document.createElement("div"); rb.className="ref-box";
+    rb.innerHTML=`<b>Nomenclatura correta — ${a.meta.contrato}:</b> <code>${ARQ_REFS[a.meta.contrato]}</code>`;
+    host.appendChild(rb);
+  }
+
+  const vis=critsVis(a,g);
+  let lastEtapa=null,lastCat=null;
+  vis.forEach(c=>{
+    if(c.etapa!==lastEtapa){ const eh=document.createElement("div"); eh.className="etapahead";
+      eh.innerHTML=`<span>${c.etapa}</span><span class="ew">peso ${PESO_BLOCO[c.etapa]||1} na nota da disciplina</span>`; host.appendChild(eh); lastEtapa=c.etapa; lastCat=null; }
+    if((c.cat||"")!==lastCat){ const ch=document.createElement("div"); ch.className="cathead"; ch.textContent=c.cat||c.etapa; host.appendChild(ch); lastCat=c.cat||""; }
     const x=getCell(a,c.id);
+    const peso=+c.peso||0;
     const wrap=document.createElement("div"); wrap.className="crit";
+    const badges=`<div class="crit-badges">`+
+      (peso>0?`<span class="cbadge peso">peso ${peso}</span>`:`<span class="cbadge info">informativo</span>`)+
+      (c.contrato&&c.contrato!=="Todos"?`<span class="cbadge contr">${CONTR_MAP[c.contrato]||c.contrato}</span>`:"")+
+      `</div>`;
     wrap.innerHTML=`
       <div class="crit-row">
-        <div class="crit-text"><span class="code">${c.id.split("-")[1]}</span><span class="ct">${c.t}</span>${c.hint?`<div class="crit-hint">${c.hint}</div>`:""}</div>
+        <div class="crit-text"><span class="ct">${c.t}</span>${badges}</div>
         <div class="verdicts" data-cid="${c.id}">
-          <button class="vbtn" data-v="conforme">Conforme</button><button class="vbtn" data-v="na">N.A.</button><button class="vbtn" data-v="nc">Não conf.</button>
+          <button class="vbtn" data-v="conforme">Conforme</button><button class="vbtn" data-v="nc">Não conforme</button><button class="vbtn" data-v="na">N.A.</button>
         </div>
         <div class="nc-extra">
-          <select class="of-sel"><option value="">Selecione o ofensor…</option>${c.of.map((o,i)=>`<option value="${i}">${o.t} — ${IMPLABEL[o.i]} (−${fmt(DISCOUNT[o.i])})</option>`).join("")}</select>
-          <textarea class="of-obs" placeholder="${c.hint?('Observação — '+c.hint.replace(/<[^>]+>/g,'').replace(/"/g,'&quot;')):'Observação da não conformidade'}">${x.obs||""}</textarea>
+          <textarea class="of-obs" placeholder="Descreva a não conformidade (opcional)">${x.obs||""}</textarea>
         </div>
       </div>`;
     host.appendChild(wrap);
     const row=wrap;
-    row.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{ const xx=cell(a,c.id); xx.v=(xx.v===b.dataset.v)?null:b.dataset.v; if(xx.v!=="nc")xx.of=null; if(a.finalized)a.finalized=false; scheduleSave(); paintCrit(a,c,row); paintAll(); });
-    const sel=row.querySelector(".of-sel"); sel.value=(x.of!=null?String(x.of):""); sel.onchange=()=>{ cell(a,c.id).of=sel.value===""?null:parseInt(sel.value); scheduleSave(); paintCrit(a,c,row); paintAll(); };
-    const obs=row.querySelector(".of-obs"); obs.oninput=()=>{ cell(a,c.id).obs=obs.value; scheduleSave(); };
+    row.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{ const xx=cell(a,c.id); xx.v=(xx.v===b.dataset.v)?null:b.dataset.v; if(a.concluded&&a.concluded[g.id]){ delete a.concluded[g.id]; persistField("concluded/"+g.id,null,true); } saveCell(a,c.id); paintCrit(a,c,row); paintAll(); });
+    const obs=row.querySelector(".of-obs"); obs.oninput=()=>{ cell(a,c.id).obs=obs.value; saveCellObs(a,c.id); };
     paintCrit(a,c,row);
   });
   appendBack(host);
@@ -482,78 +700,145 @@ function appendBack(host){ const b=document.createElement("button"); b.className
 function paintCrit(a,c,row){ const x=getCell(a,c.id);
   row.querySelectorAll(".vbtn").forEach(b=>b.className="vbtn"+(x.v===b.dataset.v?` sel-${x.v}`:""));
   row.querySelector(".nc-extra").classList.toggle("on",x.v==="nc");
-  const sel=row.querySelector(".of-sel"); sel.classList.toggle("pending",x.v==="nc"&&x.of==null);
 }
 function paintAll(){
   const a=store.audits[currentId]; if(!a)return;
   renderChips(a);
-  const mp=mediaSub(a,"Processo"), mpr=mediaSub(a,"Produto"), g=notaGeral(a), bd=band(g);
+  const mp=mediaSubRaw(a,"Processo"), mpr=mediaSubRaw(a,"Produto"), gg=notaGeral(a), bd=band(gg);
   $("#scoreCap").innerHTML=`
     <div class="score-min"><div class="val2 num" style="color:${band(mp).color}">${fmt(mp)}</div><div class="lbl">Média Processo</div></div>
     <div class="score-min"><div class="val2 num" style="color:${band(mpr).color}">${fmt(mpr)}</div><div class="lbl">Média Produto</div></div>
     <div class="score-div"></div>
     <div class="result-badge" style="color:${bd.color};background:${bd.bg}">${bd.label}</div>
-    <div class="score-main"><div class="val num" style="color:${bd.color}">${fmt(g)}</div><div class="lbl">Projeto</div></div>`;
+    <div class="score-main"><div class="val num" style="color:${bd.color}">${fmt(gg)}</div><div class="lbl">Projeto</div></div>`;
   const done=answeredCells(a),tot=totalCells(a),pct=tot?Math.round(done/tot*100):0;
   $("#pDone").textContent=done; $("#pTotal").textContent=tot; $("#pPct").textContent=pct+"%"; $("#barFill").style.width=pct+"%";
   const st=statusOf(a),pill=$("#statusPill"); pill.textContent=STATUS_LABEL[st]; pill.className="badge "+st;
-  const pend=pendingOf(a); $("#statusNote").textContent=pend?`${pend} não conformidade(s) sem ofensor selecionado`:"";
-  $("#btnFinalize").textContent=a.finalized?"Reabrir auditoria":"Concluir auditoria";
+  const nap=discAplic(a).length, ncd=nConcluded(a);
+  $("#statusNote").textContent=`${ncd}/${nap} disciplina(s) concluída(s)`;
+  const gx=disc(activeDisc); const naX=isNA(a,gx.id), cX=discConcluida(a,gx.id);
+  $("#btnFinalize").textContent=naX?"Voltar ao painel":(cX?"Reabrir disciplina":"Concluir disciplina");
 }
+
+/* ================= ADMIN ================= */
+function admList(){ return (admDraft&&admDraft[admDisc])||[]; }
+function admNewId(){ const list=admList(); const base=admDisc+"-N"; let max=0;
+  list.forEach(c=>{ const m=(c.id||"").match(/-N(\d+)$/); if(m) max=Math.max(max,+m[1]); });
+  const all=new Set(list.map(c=>c.id)); let id=base+(max+1); while(all.has(id)){ max++; id=base+(max+1); } return id; }
+function openAdmin(){
+  const p=prompt("Senha de administrador:"); if(p===null) return;
+  if(p!==ADMIN_PASS){ alert("Senha incorreta."); return; }
+  admDraft=modelosSnapshot(); admDisc="ARQ";
+  $("#viewDash").classList.add("hidden"); $("#viewAudit").classList.add("hidden"); $("#viewAdmin").classList.remove("hidden"); window.scrollTo(0,0);
+  fillSelect($("#adm-disc"),DISCIPLINAS.map(d=>d.nome)); $("#adm-disc").selectedIndex=0;
+  admRender();
+}
+function admRender(){
+  const host=$("#adm-host"); const list=admList();
+  const totP=list.filter(c=>c.etapa==="Processo"&&(+c.peso)>0).reduce((s,c)=>s+(+c.peso),0);
+  const totPr=list.filter(c=>c.etapa==="Produto"&&(+c.peso)>0).reduce((s,c)=>s+(+c.peso),0);
+  $("#adm-info").textContent=`${list.length} pergunta(s) · soma de pesos: Processo ${totP} · Produto ${totPr}`;
+  const esc2=s=>String(s==null?"":s).replace(/"/g,'&quot;');
+  const etapaOpts=e=>["Processo","Produto"].map(k=>`<option ${k===e?"selected":""}>${k}</option>`).join("");
+  const contrOpts=cc=>CONTR_CODES.map(k=>`<option value="${k}" ${k===cc?"selected":""}>${k==="Todos"?"Todos":(k+" — "+(CONTR_MAP[k]||k))}</option>`).join("");
+  host.innerHTML = list.length ? list.map((c,ci)=>`
+    <div class="adm-crit">
+      <div class="adm-top"><span class="adm-code">${c.id}</span><button class="adm-rm" data-act="delc" data-ci="${ci}">Remover pergunta</button></div>
+      <label class="adm-lbl">Pergunta / critério</label>
+      <textarea class="adm-t" data-k="t" data-ci="${ci}" placeholder="Texto do critério">${esc2(c.t)}</textarea>
+      <div class="adm-row">
+        <div class="adm-cell"><label class="adm-lbl" style="margin:0 0 3px">Bloco</label><select data-k="etapa" data-ci="${ci}">${etapaOpts(c.etapa)}</select></div>
+        <div class="adm-cell"><label class="adm-lbl" style="margin:0 0 3px">Categoria (ofensor macro)</label><input data-k="cat" data-ci="${ci}" value="${esc2(c.cat)}" placeholder="Ex.: Documentação"></div>
+        <div class="adm-cell"><label class="adm-lbl" style="margin:0 0 3px">Peso</label><input class="adm-peso" type="number" min="0" step="1" data-k="peso" data-ci="${ci}" value="${+c.peso||0}"></div>
+        <div class="adm-cell"><label class="adm-lbl" style="margin:0 0 3px">Contrato</label><select data-k="contrato" data-ci="${ci}">${contrOpts(c.contrato||"Todos")}</select></div>
+      </div>
+    </div>`).join("") : `<div class="empty"><p>Nenhuma pergunta nesta disciplina. Use "+ Nova pergunta".</p></div>`;
+  host.querySelectorAll("[data-k]").forEach(el=>{ const ci=+el.dataset.ci,k=el.dataset.k;
+    el.oninput=el.onchange=()=>{ const c=admList()[ci]; if(!c)return;
+      if(k==="t")c.t=el.value; else if(k==="cat")c.cat=el.value; else if(k==="etapa")c.etapa=el.value;
+      else if(k==="peso")c.peso=Math.max(0,parseInt(el.value||"0",10)||0); else if(k==="contrato")c.contrato=el.value;
+      if(k==="etapa"||k==="peso") admInfo(); }; });
+  host.querySelectorAll("[data-act]").forEach(b=>{ b.onclick=()=>{ const ci=+b.dataset.ci;
+    if(b.dataset.act==="delc"){ if(confirm("Remover esta pergunta?")){ admList().splice(ci,1); admRender(); } } }; });
+}
+function admInfo(){ const list=admList();
+  const totP=list.filter(c=>c.etapa==="Processo"&&(+c.peso)>0).reduce((s,c)=>s+(+c.peso),0);
+  const totPr=list.filter(c=>c.etapa==="Produto"&&(+c.peso)>0).reduce((s,c)=>s+(+c.peso),0);
+  $("#adm-info").textContent=`${list.length} pergunta(s) · soma de pesos: Processo ${totP} · Produto ${totPr}`; }
 
 /* ================= EXPORT ================= */
 const esc=s=>`"${String(s==null?"":s).replace(/"/g,'""')}"`;
 function tabelaNotas(list){
   let L=["TABELA DE NOTAS POR DISCIPLINA","Contrato;Nº Processo;Data;Disciplina;Auditor;Coordenador;Gestor;Aplica;Nota Processo;Nota Produto;Nota Disciplina;Resultado;Status"];
   list.forEach(a=>{ const st=STATUS_LABEL[statusOf(a)];
-    GRUPOS.forEach(g=>{ const na=isNA(a,g.id); const np=discNotaSub(a,g,"Processo"),npr=discNotaSub(a,g,"Produto"),nd=discNota(a,g);
+    GRUPOS.forEach(g=>{ const na=isNA(a,g.id); const np=notaBloco(a,g,"Processo"),npr=notaBloco(a,g,"Produto"),nd=discNota(a,g);
       L.push([esc(a.meta.contrato),esc(a.meta.proc),esc(a.meta.data),esc(g.nome),esc((a.auditores&&a.auditores[g.id])||""),esc((a.coordDisc&&a.coordDisc[g.id])||""),esc((a.gestores&&a.gestores[g.id])||""),na?"Não":"Sim",na?"":fmt(np),na?"":fmt(npr),na?"":fmt(nd),na?"":band(nd).label,st].join(";")); });
-    const mp=mediaSub(a,"Processo"),mpr=mediaSub(a,"Produto"),mg=notaGeral(a);
+    const mp=mediaSubRaw(a,"Processo"),mpr=mediaSubRaw(a,"Produto"),mg=notaGeral(a);
     L.push([esc(a.meta.contrato),esc(a.meta.proc),"","MÉDIA PROCESSO","","","","",fmt(mp),"","",band(mp).label,st].join(";"));
     L.push([esc(a.meta.contrato),esc(a.meta.proc),"","MÉDIA PRODUTO","","","","","",fmt(mpr),"",band(mpr).label,st].join(";"));
     L.push([esc(a.meta.contrato),esc(a.meta.proc),"","MÉDIA DO PROJETO","","","","","","",fmt(mg),band(mg).label,st].join(";"));
   });
   return L;
 }
-function tabelaOfensores(list){
-  let L=["TABELA DE OFENSORES (não conformidades)","Contrato;Nº Processo;Disciplina;Auditor;Coordenador;Gestor;Etapa;Critério;Verdito;Ofensor;Impacto;Desconto;Observação"]; let any=false;
-  list.forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; g.crit.forEach(c=>{ const x=getCell(a,c.id);
-    if(x.v==="nc"){ any=true; const o=(x.of!=null&&c.of[x.of])?c.of[x.of]:null;
-      L.push([esc(a.meta.contrato),esc(a.meta.proc),esc(g.nome),esc((a.auditores&&a.auditores[g.id])||""),esc((a.coordDisc&&a.coordDisc[g.id])||""),esc((a.gestores&&a.gestores[g.id])||""),c.sub,esc(c.t),"Não conforme",esc(o?o.t:"(sem ofensor)"),o?IMPLABEL[o.i]:"",o?fmt(DISCOUNT[o.i]):"",esc(x.obs)].join(";")); }
+function tabelaNaoConf(list){
+  let L=["TABELA DE NÃO CONFORMIDADES","Contrato;Nº Processo;Disciplina;Auditor;Coordenador;Gestor;Bloco;Ofensor macro (categoria);Peso;Pergunta;Observação"]; let any=false;
+  list.forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; critsVis(a,g).forEach(c=>{ const x=getCell(a,c.id);
+    if(x.v==="nc"){ any=true;
+      L.push([esc(a.meta.contrato),esc(a.meta.proc),esc(g.nome),esc((a.auditores&&a.auditores[g.id])||""),esc((a.coordDisc&&a.coordDisc[g.id])||""),esc((a.gestores&&a.gestores[g.id])||""),c.etapa,esc(c.cat||""),(+c.peso||0),esc(c.t),esc(x.obs)].join(";")); }
   }); }); });
   if(!any) L.push("(nenhuma não conformidade registrada)");
   return L;
 }
-function csvOne(a){ return [`AUDITORIA DE PROJETOS — ${ref(a)}`,""].concat(tabelaNotas([a])).concat(["",""]).concat(tabelaOfensores([a])).join("\n"); }
-function csvAll(){ const list=Object.values(store.audits).sort((x,y)=>y.createdAt-x.createdAt); return ["PAINEL — AUDITORIAS DE PROJETOS EXECUTIVOS",""].concat(tabelaNotas(list)).concat(["",""]).concat(tabelaOfensores(list)).join("\n"); }
+function csvOne(a){ return [`AUDITORIA DE PROJETOS — ${ref(a)}`,""].concat(tabelaNotas([a])).concat(["",""]).concat(tabelaNaoConf([a])).join("\n"); }
+function csvAll(){ const list=filteredList().sort((x,y)=>y.createdAt-x.createdAt); return ["PAINEL — AUDITORIAS DE PROJETOS EXECUTIVOS",""].concat(tabelaNotas(list)).concat(["",""]).concat(tabelaNaoConf(list)).join("\n"); }
 function openExport(title,text,fname){ $("#expTitle").textContent=title; $("#expArea").value=text; $("#expDlg").dataset.fname=fname; $("#expDlg").showModal(); }
 
 /* ================= INIT ================= */
 async function init(){
-  await loadStore(); renderDash(); if(CLOUD) fbSubscribe();
+  await loadStore(); fillSelect($("#f-contrato"),["(todos)"].concat(store.contratos)); $("#f-contrato").value="(todos)";
+  renderDash(); if(CLOUD) fbSubscribe();
   document.querySelectorAll(".stat").forEach(s=>s.onclick=()=>{ dashFilter=s.dataset.filter; renderDash(); });
-  $("#btnRefresh").onclick=async()=>{ $("#btnRefresh").textContent="Atualizando…"; await loadStore(); renderDash(); $("#btnRefresh").textContent="↻ Atualizar"; };
-  $("#btnBack").onclick=()=>{ $("#viewAudit").classList.add("hidden"); $("#viewDash").classList.remove("hidden"); renderDash(); };
+  $("#f-contrato").onchange=()=>{ const v=$("#f-contrato").value; fContrato=(v==="(todos)"?"":v); renderDash(); };
+  $("#f-de").onchange=()=>{ fDe=$("#f-de").value; renderDash(); };
+  $("#f-ate").onchange=()=>{ fAte=$("#f-ate").value; renderDash(); };
+  $("#f-clear").onclick=()=>{ fContrato=""; fDe=""; fAte=""; $("#f-contrato").value="(todos)"; $("#f-de").value=""; $("#f-ate").value=""; renderDash(); };
+  $("#btnBack").onclick=()=>{ currentId=null; $("#viewAudit").classList.add("hidden"); $("#viewDash").classList.remove("hidden"); renderDash(); };
   $("#btnNew").onclick=()=>{ fillSelect($("#n-contrato"),store.contratos,store.contratos[0]); $("#n-proc").value=""; $("#n-data").value=new Date().toISOString().slice(0,10); $("#newDlg").showModal(); };
   $("#n-contratoadd").onclick=()=>addContrato($("#n-contrato"));
   $("#newClose").onclick=$("#newCancel").onclick=()=>$("#newDlg").close();
   $("#newCreate").onclick=()=>{ const id=uid();
-    store.audits[id]={id,createdAt:Date.now(),finalized:false,answers:{},gestores:{},coordDisc:{},auditores:{},na:{},meta:{
+    store.audits[id]={id,createdAt:Date.now(),finalized:false,answers:{},gestores:{},coordDisc:{},auditores:{},na:{},concluded:{},meta:{
       contrato:$("#n-contrato").value,proc:$("#n-proc").value.trim(),data:$("#n-data").value}};
     $("#newDlg").close(); persistAudit(id); openAudit(id);
   };
-  $("#btnFinalize").onclick=()=>{ const a=store.audits[currentId];
-    if(!a.finalized){
-      if(pendingOf(a)>0){ if(!confirm(`Há ${pendingOf(a)} não conformidade(s) sem ofensor selecionado. Concluir mesmo assim?`))return; }
-      if(answeredCells(a)<totalCells(a)){ if(!confirm("Ainda há avaliações em branco. Concluir mesmo assim?"))return; }
-    }
-    a.finalized=!a.finalized; scheduleSave(); paintAll();
+  $("#btnFinalize").onclick=()=>{ const a=store.audits[currentId]; const g=disc(activeDisc);
+    const goDash=()=>{ currentId=null; $("#viewAudit").classList.add("hidden"); $("#viewDash").classList.remove("hidden"); renderDash(); window.scrollTo(0,0); };
+    if(isNA(a,g.id)){ goDash(); return; }
+    if(discConcluida(a,g.id)){ delete a.concluded[g.id]; persistField("concluded/"+g.id,null,true); paintAll(); return; }
+    const sc=critsScore(a,g); const falt=sc.filter(c=>!getCell(a,c.id).v).length;
+    if(falt>0){ if(!confirm(`Ainda há ${falt} avaliação(ões) em branco em ${g.nome}. Concluir esta disciplina mesmo assim?`))return; }
+    if(!a.concluded)a.concluded={}; a.concluded[g.id]=true; persistField("concluded/"+g.id,true,true);
+    goDash();
   };
   $("#btnExportOne").onclick=()=>{ const a=store.audits[currentId]; openExport("Exportar tabela da auditoria",csvOne(a),"projetos-"+(ref(a)||"aud").replace(/\W+/g,"-")+".csv"); };
+  $("#btnRefresh").onclick=async()=>{ $("#btnRefresh").textContent="Atualizando…"; await loadStore(); renderDash(); $("#btnRefresh").textContent="↻ Atualizar"; };
   $("#btnExportAll").onclick=()=>openExport("Exportar tabela geral",csvAll(),"painel-auditorias-projetos.csv");
+  /* admin */
+  $("#btnAdmin").onclick=openAdmin;
+  $("#adm-disc").onchange=()=>{ admDisc=DISCIPLINAS[$("#adm-disc").selectedIndex].id; admRender(); };
+  $("#adm-addcrit").onclick=()=>{ if(!admDraft)return; const list=admList(); const last=list[list.length-1]||{etapa:"Processo",cat:""};
+    list.push({id:admNewId(),etapa:last.etapa,cat:last.cat||"",peso:1,contrato:"Todos",t:""}); admRender(); window.scrollTo(0,document.body.scrollHeight); };
+  $("#adm-reset").onclick=()=>{ if(!admDraft)return; if(!confirm("Restaurar as perguntas padrão desta disciplina? As edições feitas nela serão descartadas."))return; admDraft[admDisc]=MODELOS_DEFAULT[admDisc].map(cloneCrit); admRender(); };
+  $("#adm-back").onclick=()=>{ if(!confirm("Sair sem salvar? As alterações não salvas serão descartadas."))return; admDraft=null; $("#viewAdmin").classList.add("hidden"); $("#viewDash").classList.remove("hidden"); renderDash(); };
+  $("#adm-save").onclick=async()=>{ if(!admDraft)return;
+    for(const gid in admDraft){ for(const c of admDraft[gid]){ if(!(c.t||"").trim()){ alert("Há pergunta sem texto na disciplina "+gid+". Preencha ou remova antes de salvar."); admDisc=gid; fillSelect($("#adm-disc"),DISCIPLINAS.map(d=>d.nome)); $("#adm-disc").value=(disc(gid)||{}).nome; admRender(); return; } } }
+    store.modelos=admDraft; applyModelosOverride(store.modelos); await persistModelos();
+    admDraft=null; alert("Perguntas salvas e aplicadas para toda a equipe.");
+    $("#viewAdmin").classList.add("hidden"); $("#viewDash").classList.remove("hidden"); renderDash();
+  };
   $("#expClose").onclick=()=>$("#expDlg").close();
   $("#expCopy").onclick=async()=>{ const t=$("#expArea"); t.select(); try{ await navigator.clipboard.writeText(t.value); }catch(e){ document.execCommand("copy"); } $("#expCopy").textContent="Copiado!"; setTimeout(()=>$("#expCopy").textContent="Copiar",1500); };
-  $("#expDownload").onclick=()=>{ try{ const blob=new Blob(["\ufeff"+$("#expArea").value],{type:"text/csv;charset=utf-8"}); const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=$("#expDlg").dataset.fname||"export.csv"; a.click(); URL.revokeObjectURL(u); }catch(e){ alert("Use o botão Copiar se o download não abrir."); } };
+  $("#expDownload").onclick=()=>{ try{ const blob=new Blob(["﻿"+$("#expArea").value],{type:"text/csv;charset=utf-8"}); const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=$("#expDlg").dataset.fname||"export.csv"; a.click(); URL.revokeObjectURL(u); }catch(e){ alert("Use o botão Copiar se o download não abrir."); } };
 }
 init();
 </script>

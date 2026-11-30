@@ -134,6 +134,9 @@
   .nc-extra{width:100%;flex-basis:100%;display:none;flex-direction:column;gap:8px;margin-top:11px;}
   .nc-extra.on{display:flex;}
   .of-obs{background:#FFF;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:12.5px;resize:vertical;min-height:44px;outline:none;} .of-obs:focus{border-color:var(--signal);} .of-obs::placeholder{color:var(--muted-2);}
+  .crit-hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.4;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:7px 10px;} .crit-hint b{color:var(--text);font-weight:600;}
+  .of-sel{background:#FFF;border:1px solid var(--grave);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:12.5px;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b32a2f' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;} .of-sel.pending{background:rgba(210,59,64,.05);}
+  .legtag{font-family:var(--font-title);font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(122,135,152,.16);color:#56606f;}
 
   .foot{position:fixed;bottom:0;left:0;right:0;z-index:40;background:linear-gradient(0deg,#FFFFFF 60%,rgba(255,255,255,.85));border-top:1px solid var(--line);backdrop-filter:blur(8px);padding:12px 22px;}
   .foot-inner{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap;} .foot .status{display:flex;align-items:center;gap:10px;font-size:13px;} .foot-actions{display:flex;gap:9px;}
@@ -385,6 +388,46 @@ function genericCrit(did){
 /* monta GRUPOS: ARQ usa a base da planilha; demais, a genérica */
 const GRUPOS = DISCIPLINAS.map(d=>({ id:d.id, nome:d.nome, crit:(d.id==="ARQ"?ARQ_CRIT:genericCrit(d.id)).map(c=>({...c})) }));
 
+/* ================================================================
+   MODELO LEGADO — auditorias criadas na versão anterior do app.
+   Elas continuam abrindo com as perguntas/nota ANTIGAS para análise
+   do histórico; só as auditorias novas usam o modelo acima.
+   ================================================================ */
+const DISCOUNT_L={grave:1.00,moderado:0.67,leve:0.33};
+const IMPLABEL={grave:"Grave",moderado:"Moderado",leve:"Leve"};
+const grL=t=>({t,i:"grave"}), moL=t=>({t,i:"moderado"}), leL=t=>({t,i:"leve"});
+const Q1OF_L=[leL("Falha de representação sem impacto normativo (simbologia/legenda)"),moL("Desatendimento parcial da norma, sem risco técnico direto"),grL("Desatendimento de norma com impacto técnico/segurança")];
+const Q1DISC_L={
+  ARQ:{norma:"NBR 9050, NBR 13531 e NBR 13532", aval:"rotas acessíveis, sanitário PCD, rampas e desníveis, e a representação conforme as normas de projeto"},
+  EST:{norma:"NBR 6118, NBR 8800 e NBR 6120", aval:"dimensionamento de concreto/aço, cargas adotadas e detalhamento conforme as normas"},
+  HVAC:{norma:"NBR 16401 e NBR 14679", aval:"carga térmica, vazões/renovação de ar e a representação de equipamentos e dutos"},
+  ELE:{norma:"NBR 5410 e NBR 5419", aval:"dimensionamento de circuitos, proteções, aterramento e SPDA"},
+  EEN:{norma:"NBR 5410, NBR 14039 e norma da concessionária", aval:"padrão de entrada, dimensionamento e conformidade com a concessionária local"},
+  HID:{norma:"NBR 5626 e NBR 8160", aval:"dimensionamento das redes, caimentos, ventilação e a representação"},
+  GAS:{norma:"NBR 15526", aval:"dimensionamento, materiais, ventilação e distâncias de segurança"},
+  PPCI:{norma:"NBR 13714, NBR 9077, NBR 17240 e IT do Corpo de Bombeiros", aval:"rotas de fuga, sistemas de combate e detecção e conformidade com as ITs aplicáveis"},
+  ARC:{norma:"NBR 12176 e boas práticas de ar comprimido", aval:"dimensionamento da rede, pontos de consumo, tratamento do ar e a representação"}
+};
+const CRITPROC_L=[
+  {id:"P1",sub:"Processo",t:"Documento entregue na revisão vigente e com nomenclatura padronizada",of:[leL("Nomenclatura ou formato do arquivo fora do padrão"),moL("Documento sem carimbo/selo de revisão ou data de emissão"),grL("Documento em revisão não vigente (versão superada em uso)")]},
+  {id:"P2",sub:"Processo",t:"Entrega realizada dentro do prazo definido ou com justificativa válida",of:[leL("Atraso de até 2 dias sem justificativa válida"),moL("Atraso de 3 a 15 dias sem justificativa válida"),grL("Atraso superior a 15 dias sem justificativa válida")]},
+  {id:"P3",sub:"Processo",t:"Estrutura, status e diário do processo refletem a real situação da entrega",of:[leL("Diário do processo desatualizado (registros em atraso)"),moL("Campo ISO/SGQ não preenchido ou incoerente"),grL("Status incorreto ou fora da ordem cronológica (mascara a real situação)")]},
+  {id:"P4",sub:"Processo",t:"Documentos obrigatórios da etapa presentes (ART/RRT, memorial, lista de pranchas)",of:[leL("Lista de pranchas desatualizada ou incompleta"),moL("Memorial descritivo ausente ou incompleto"),grL("ART/RRT não localizada no processo")]}
+];
+const CRITPROD_L=[
+  {id:"Q2",sub:"Produto",t:"Compatibilização com as demais disciplinas (clashes)",hint:"<b>Verificar no ACC</b> se o conflito foi registrado como ISSUE e se foi resolvido/encerrado.",of:[grL("Conflito de compatibilização não tratado")]},
+  {id:"Q3",sub:"Produto",t:"Quantitativos e especificações coerentes com o projeto",of:[leL("Pequena divergência de quantitativo sem impacto de custo/execução"),moL("Especificação de material/equipamento ausente ou incoerente"),grL("Quantitativos divergentes com impacto de custo/execução")]},
+  {id:"Q4",sub:"Produto",t:"Pranchas completas e legíveis (cotas, escalas, legendas e níveis)",of:[leL("Falha de diagramação sem prejuízo técnico"),moL("Cotas, escalas ou legendas ausentes/ilegíveis"),grL("Ausência de informação essencial à execução (nível, cota crítica, detalhe)")]}
+];
+const LEGACY_GRUPOS=DISCIPLINAS.map(d=>{ const qd=Q1DISC_L[d.id]||{norma:"normas técnicas da disciplina",aval:"a representação conforme as normas"};
+  const Q1={id:"Q1",sub:"Produto",t:"Projeto representado conforme as normas técnicas da disciplina — "+qd.norma, hint:"<b>O que avaliar:</b> "+qd.aval+".", of:Q1OF_L};
+  const crit=[...CRITPROC_L,Q1,...CRITPROD_L].map(c=>({...c,id:d.id+"-"+c.id}));
+  return {id:d.id,nome:d.nome,crit}; });
+/* detecta auditoria do modelo antigo: tem schema "v1", ou respostas com o campo "of" (só o modelo antigo grava isso) */
+function isLegacy(a){ if(a.schema==="v2")return false; if(a.schema==="v1")return true; return Object.values(a.answers||{}).some(c=>c&&typeof c==="object"&&("of" in c)); }
+function grupos(a){ return isLegacy(a)?LEGACY_GRUPOS:GRUPOS; }
+function discL(a,id){ return grupos(a).find(g=>g.id===id); }
+
 const BASE=3;
 const PESO_BLOCO={Processo:1, Produto:2};  /* peso do bloco na nota da disciplina */
 const BANDS=[
@@ -421,7 +464,7 @@ function applyModelosOverride(ov){
 
 /* ---- persistência ---- */
 let saveTimers={};
-function auditToNode(a){ return {id:a.id,createdAt:a.createdAt||Date.now(),finalized:!!a.finalized,
+function auditToNode(a){ return {id:a.id,schema:a.schema||(isLegacy(a)?"v1":"v2"),createdAt:a.createdAt||Date.now(),finalized:!!a.finalized,
   meta:a.meta||{},answers:a.answers||{},auditores:a.auditores||{},coordDisc:a.coordDisc||{},gestores:a.gestores||{},na:a.na||{},concluded:a.concluded||{}}; }
 function normalizeAudit(raw){
   let a=null, old=false;
@@ -455,6 +498,7 @@ function mergeCurrent(remote){
   ["answers","auditores","coordDisc","gestores"].forEach(k=>{ const r=remote[k]||{}; loc[k]=loc[k]||{}; Object.keys(r).forEach(kk=>loc[k][kk]=r[kk]); });
   loc.na=remote.na||{};
   loc.concluded=remote.concluded||{};
+  if(remote.schema) loc.schema=remote.schema;
   loc.finalized=!!remote.finalized;
 }
 function onRemoteCurrent(){
@@ -510,15 +554,16 @@ function flashSaved(t,err){ const i=$("#savedInd"); if(!i)return; i.classList.to
 function fillSelect(el,opts,val){ el.innerHTML=""; opts.forEach(o=>{ const op=document.createElement("option"); op.value=o; op.textContent=o; el.appendChild(op); }); if(val!=null&&opts.includes(val)) el.value=val; }
 function disc(id){ return GRUPOS.find(g=>g.id===id); }
 function isNA(a,id){ return !!(a.na&&a.na[id]); }
-function discAplic(a){ return GRUPOS.filter(g=>!isNA(a,g.id)); }
+function discAplic(a){ return grupos(a).filter(g=>!isNA(a,g.id)); }
 function cell(a,cid){ if(!a.answers[cid]) a.answers[cid]={v:null,obs:""}; return a.answers[cid]; }
 function getCell(a,cid){ return a.answers[cid]||{v:null,obs:""}; }
 function aplicaContrato(c,contrato){ if(!c.contrato||c.contrato==="Todos") return true; return CONTR_MAP[c.contrato]===contrato; }
-/* questões visíveis (contrato) e pontuáveis (peso>0) */
-function critsVis(a,g){ return g.crit.filter(c=>aplicaContrato(c,a.meta.contrato)); }
-function critsScore(a,g){ return critsVis(a,g).filter(c=>(+c.peso)>0); }
+/* questões visíveis (contrato) e pontuáveis (peso>0) — no modelo legado, todas valem */
+function critsVis(a,g){ if(isLegacy(a)) return g.crit; return g.crit.filter(c=>aplicaContrato(c,a.meta.contrato)); }
+function critsScore(a,g){ if(isLegacy(a)) return g.crit; return critsVis(a,g).filter(c=>(+c.peso)>0); }
 
 function notaBloco(a,g,etapa){
+  if(isLegacy(a)){ let d=0; g.crit.forEach(c=>{ if(c.sub!==etapa)return; const x=getCell(a,c.id); if(x.v==="nc"&&x.of!=null&&c.of[x.of]) d+=DISCOUNT_L[c.of[x.of].i]; }); return Math.max(0,BASE-d); }
   const cs=critsScore(a,g).filter(c=>c.etapa===etapa);
   let tot=0,nc=0;
   cs.forEach(c=>{ const v=getCell(a,c.id).v; if(v==="na")return; tot+=(+c.peso); if(v==="nc")nc+=(+c.peso); });
@@ -527,6 +572,7 @@ function notaBloco(a,g,etapa){
 }
 function discNota(a,g){
   const np=notaBloco(a,g,"Processo"), npr=notaBloco(a,g,"Produto");
+  if(isLegacy(a)) return (np+npr)/2;  /* modelo antigo: média simples */
   return (np*PESO_BLOCO.Processo + npr*PESO_BLOCO.Produto)/(PESO_BLOCO.Processo+PESO_BLOCO.Produto);
 }
 function mediaSubRaw(a,etapa){ const ds=discAplic(a); if(!ds.length) return BASE; return ds.reduce((s,g)=>s+notaBloco(a,g,etapa),0)/ds.length; }
@@ -554,15 +600,15 @@ function filteredList(){
 /* ==== Destaques ==== */
 function insights(list){
   const acc={};
-  list.forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; if(answeredCells(a)===0)return; if(!acc[g.id])acc[g.id]={s:0,n:0,nome:g.nome}; acc[g.id].s+=discNota(a,g); acc[g.id].n++; }); });
+  list.forEach(a=>{ grupos(a).forEach(g=>{ if(isNA(a,g.id))return; if(answeredCells(a)===0)return; if(!acc[g.id])acc[g.id]={s:0,n:0,nome:g.nome}; acc[g.id].s+=discNota(a,g); acc[g.id].n++; }); });
   const menores=Object.values(acc).filter(x=>x.n>0).map(x=>({nome:x.nome,media:x.s/x.n})).sort((a,b)=>a.media-b.media).slice(0,6);
   /* ofensor macro = categoria da questão */
   const mac={};
-  list.forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; critsVis(a,g).forEach(c=>{ if(getCell(a,c.id).v==="nc"){ const k=c.cat||g.nome; mac[k]=(mac[k]||0)+1; } }); }); });
+  list.forEach(a=>{ grupos(a).forEach(g=>{ if(isNA(a,g.id))return; critsVis(a,g).forEach(c=>{ if(getCell(a,c.id).v==="nc"){ const k=(c.cat||c.sub||g.nome); mac[k]=(mac[k]||0)+1; } }); }); });
   const ofens=Object.entries(mac).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>({t,n}));
   /* questões com mais NC */
   const cq={};
-  list.forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; critsVis(a,g).forEach(c=>{ if(getCell(a,c.id).v==="nc"){ cq[c.t]=(cq[c.t]||0)+1; } }); }); });
+  list.forEach(a=>{ grupos(a).forEach(g=>{ if(isNA(a,g.id))return; critsVis(a,g).forEach(c=>{ if(getCell(a,c.id).v==="nc"){ cq[c.t]=(cq[c.t]||0)+1; } }); }); });
   const crits=Object.entries(cq).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>({t,n}));
   return {menores,ofens,crits};
 }
@@ -612,7 +658,7 @@ function renderDash(){
 /* ================= AUDIT ================= */
 function openAudit(id){
   currentId=id; const a=store.audits[id];
-  activeDisc=(discAplic(a)[0]||GRUPOS[0]).id;
+  activeDisc=(discAplic(a)[0]||grupos(a)[0]).id;
   $("#viewDash").classList.add("hidden"); $("#viewAudit").classList.remove("hidden"); window.scrollTo(0,0);
   $("#aTitle").textContent="Projetos — "+ref(a);
   $("#aSubtitle").textContent=`${a.meta.proc?("Proc. "+a.meta.proc+" · "):""}${a.meta.data?a.meta.data.split("-").reverse().join("/"):"sem data"}`;
@@ -630,7 +676,7 @@ function addContrato(sel,cb){ const nome=(prompt("Nome do novo contrato:")||"").
 
 function renderChips(a){
   const host=$("#discChips"); host.innerHTML="";
-  GRUPOS.forEach(g=>{ const na=isNA(a,g.id); const np=notaBloco(a,g,"Processo"),npr=notaBloco(a,g,"Produto"); const concl=discConcluida(a,g.id);
+  grupos(a).forEach(g=>{ const na=isNA(a,g.id); const np=notaBloco(a,g,"Processo"),npr=notaBloco(a,g,"Produto"); const concl=discConcluida(a,g.id);
     const b=document.createElement("button"); b.className="disc-chip"+(g.id===activeDisc?" active":"")+(na?" na":"")+(concl&&!na?" done":"");
     b.innerHTML=`<span class="dn">${concl&&!na?"✓ ":""}${g.nome}</span>`+(na
       ? `<span class="dv" style="color:var(--muted-2)">N/A</span>`
@@ -639,9 +685,10 @@ function renderChips(a){
     host.appendChild(b); });
 }
 function renderDisc(a){
-  const g=disc(activeDisc); const host=$("#critHost"); host.innerHTML="";
+  const leg=isLegacy(a);
+  const g=discL(a,activeDisc); const host=$("#critHost"); host.innerHTML="";
   const header=document.createElement("div"); header.className="disc-header";
-  header.innerHTML=`<h2 style="width:100%">${g.nome}</h2>
+  header.innerHTML=`<h2 style="width:100%">${g.nome}${leg?' <span class="legtag">modelo anterior</span>':''}</h2>
     <div class="disc-gestor field"><label>Auditor — ${g.nome}</label><input id="d-auditor" placeholder="Nome do auditor" value="${(a.auditores&&a.auditores[g.id])||""}"></div>
     <div class="disc-gestor field"><label>Coordenador — ${g.nome}</label><div class="coord-wrap"><select id="d-coord"></select><button class="coord-add" id="d-coordadd" type="button" title="Adicionar coordenador">+</button></div></div>
     <div class="disc-gestor field"><label>Gestor — ${g.nome}</label><input id="d-gestor" placeholder="Nome do gestor" value="${(a.gestores&&a.gestores[g.id])||""}"></div>
@@ -658,8 +705,8 @@ function renderDisc(a){
 
   if(isNA(a,g.id)){ const n=document.createElement("div"); n.className="na-note"; n.textContent="Esta disciplina está marcada como “não se aplica” e não entra na média geral. Desmarque acima para avaliá-la."; host.appendChild(n); appendBack(host); return; }
 
-  /* referência de nomenclatura (ARQ) */
-  if(g.id==="ARQ" && a.meta.contrato && ARQ_REFS[a.meta.contrato]){
+  /* referência de nomenclatura (só ARQ do modelo novo) */
+  if(!leg && g.id==="ARQ" && a.meta.contrato && ARQ_REFS[a.meta.contrato]){
     const rb=document.createElement("div"); rb.className="ref-box";
     rb.innerHTML=`<b>Nomenclatura correta — ${a.meta.contrato}:</b> <code>${ARQ_REFS[a.meta.contrato]}</code>`;
     host.appendChild(rb);
@@ -668,29 +715,40 @@ function renderDisc(a){
   const vis=critsVis(a,g);
   let lastEtapa=null,lastCat=null;
   vis.forEach(c=>{
-    if(c.etapa!==lastEtapa){ const eh=document.createElement("div"); eh.className="etapahead";
-      eh.innerHTML=`<span>${c.etapa}</span><span class="ew">peso ${PESO_BLOCO[c.etapa]||1} na nota da disciplina</span>`; host.appendChild(eh); lastEtapa=c.etapa; lastCat=null; }
-    if((c.cat||"")!==lastCat){ const ch=document.createElement("div"); ch.className="cathead"; ch.textContent=c.cat||c.etapa; host.appendChild(ch); lastCat=c.cat||""; }
+    const etapa = leg ? c.sub : c.etapa;
+    if(etapa!==lastEtapa){ const eh=document.createElement("div"); eh.className="etapahead";
+      eh.innerHTML=`<span>${etapa}</span><span class="ew">${leg?"média simples (modelo anterior)":("peso "+(PESO_BLOCO[etapa]||1)+" na nota da disciplina")}</span>`; host.appendChild(eh); lastEtapa=etapa; lastCat=null; }
+    if(!leg && (c.cat||"")!==lastCat){ const ch=document.createElement("div"); ch.className="cathead"; ch.textContent=c.cat||c.etapa; host.appendChild(ch); lastCat=c.cat||""; }
     const x=getCell(a,c.id);
     const peso=+c.peso||0;
     const wrap=document.createElement("div"); wrap.className="crit";
-    const badges=`<div class="crit-badges">`+
-      (peso>0?`<span class="cbadge peso">peso ${peso}</span>`:`<span class="cbadge info">informativo</span>`)+
-      (c.contrato&&c.contrato!=="Todos"?`<span class="cbadge contr">${CONTR_MAP[c.contrato]||c.contrato}</span>`:"")+
-      `</div>`;
+    let left, ncExtra;
+    if(leg){
+      left=`<span class="ct">${c.t}</span>${c.hint?`<div class="crit-hint">${c.hint}</div>`:""}`;
+      ncExtra=`<div class="nc-extra">
+          <select class="of-sel"><option value="">Selecione o ofensor…</option>${c.of.map((o,i)=>`<option value="${i}">${o.t} — ${IMPLABEL[o.i]} (−${fmt(DISCOUNT_L[o.i])})</option>`).join("")}</select>
+          <textarea class="of-obs" placeholder="Observação da não conformidade">${x.obs||""}</textarea>
+        </div>`;
+    } else {
+      const badges=`<div class="crit-badges">`+
+        (peso>0?`<span class="cbadge peso">peso ${peso}</span>`:`<span class="cbadge info">informativo</span>`)+
+        (c.contrato&&c.contrato!=="Todos"?`<span class="cbadge contr">${CONTR_MAP[c.contrato]||c.contrato}</span>`:"")+
+        `</div>`;
+      left=`<span class="ct">${c.t}</span>${badges}`;
+      ncExtra=`<div class="nc-extra"><textarea class="of-obs" placeholder="Descreva a não conformidade (opcional)">${x.obs||""}</textarea></div>`;
+    }
     wrap.innerHTML=`
       <div class="crit-row">
-        <div class="crit-text"><span class="ct">${c.t}</span>${badges}</div>
+        <div class="crit-text">${left}</div>
         <div class="verdicts" data-cid="${c.id}">
           <button class="vbtn" data-v="conforme">Conforme</button><button class="vbtn" data-v="nc">Não conforme</button><button class="vbtn" data-v="na">N.A.</button>
         </div>
-        <div class="nc-extra">
-          <textarea class="of-obs" placeholder="Descreva a não conformidade (opcional)">${x.obs||""}</textarea>
-        </div>
+        ${ncExtra}
       </div>`;
     host.appendChild(wrap);
     const row=wrap;
-    row.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{ const xx=cell(a,c.id); xx.v=(xx.v===b.dataset.v)?null:b.dataset.v; if(a.concluded&&a.concluded[g.id]){ delete a.concluded[g.id]; persistField("concluded/"+g.id,null,true); } saveCell(a,c.id); paintCrit(a,c,row); paintAll(); });
+    row.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{ const xx=cell(a,c.id); xx.v=(xx.v===b.dataset.v)?null:b.dataset.v; if(leg && xx.v!=="nc") xx.of=null; if(a.concluded&&a.concluded[g.id]){ delete a.concluded[g.id]; persistField("concluded/"+g.id,null,true); } saveCell(a,c.id); paintCrit(a,c,row); paintAll(); });
+    if(leg){ const sel=row.querySelector(".of-sel"); if(sel){ sel.onchange=()=>{ cell(a,c.id).of=sel.value===""?null:parseInt(sel.value); saveCell(a,c.id); paintCrit(a,c,row); paintAll(); }; } }
     const obs=row.querySelector(".of-obs"); obs.oninput=()=>{ cell(a,c.id).obs=obs.value; saveCellObs(a,c.id); };
     paintCrit(a,c,row);
   });
@@ -700,6 +758,7 @@ function appendBack(host){ const b=document.createElement("button"); b.className
 function paintCrit(a,c,row){ const x=getCell(a,c.id);
   row.querySelectorAll(".vbtn").forEach(b=>b.className="vbtn"+(x.v===b.dataset.v?` sel-${x.v}`:""));
   row.querySelector(".nc-extra").classList.toggle("on",x.v==="nc");
+  const sel=row.querySelector(".of-sel"); if(sel){ sel.value=(x.of!=null?String(x.of):""); sel.classList.toggle("pending",x.v==="nc"&&x.of==null); }
 }
 function paintAll(){
   const a=store.audits[currentId]; if(!a)return;
@@ -716,7 +775,7 @@ function paintAll(){
   const st=statusOf(a),pill=$("#statusPill"); pill.textContent=STATUS_LABEL[st]; pill.className="badge "+st;
   const nap=discAplic(a).length, ncd=nConcluded(a);
   $("#statusNote").textContent=`${ncd}/${nap} disciplina(s) concluída(s)`;
-  const gx=disc(activeDisc); const naX=isNA(a,gx.id), cX=discConcluida(a,gx.id);
+  const gx=discL(a,activeDisc); const naX=isNA(a,gx.id), cX=discConcluida(a,gx.id);
   $("#btnFinalize").textContent=naX?"Voltar ao painel":(cX?"Reabrir disciplina":"Concluir disciplina");
 }
 
@@ -771,7 +830,7 @@ const esc=s=>`"${String(s==null?"":s).replace(/"/g,'""')}"`;
 function tabelaNotas(list){
   let L=["TABELA DE NOTAS POR DISCIPLINA","Contrato;Nº Processo;Data;Disciplina;Auditor;Coordenador;Gestor;Aplica;Nota Processo;Nota Produto;Nota Disciplina;Resultado;Status"];
   list.forEach(a=>{ const st=STATUS_LABEL[statusOf(a)];
-    GRUPOS.forEach(g=>{ const na=isNA(a,g.id); const np=notaBloco(a,g,"Processo"),npr=notaBloco(a,g,"Produto"),nd=discNota(a,g);
+    grupos(a).forEach(g=>{ const na=isNA(a,g.id); const np=notaBloco(a,g,"Processo"),npr=notaBloco(a,g,"Produto"),nd=discNota(a,g);
       L.push([esc(a.meta.contrato),esc(a.meta.proc),esc(a.meta.data),esc(g.nome),esc((a.auditores&&a.auditores[g.id])||""),esc((a.coordDisc&&a.coordDisc[g.id])||""),esc((a.gestores&&a.gestores[g.id])||""),na?"Não":"Sim",na?"":fmt(np),na?"":fmt(npr),na?"":fmt(nd),na?"":band(nd).label,st].join(";")); });
     const mp=mediaSubRaw(a,"Processo"),mpr=mediaSubRaw(a,"Produto"),mg=notaGeral(a);
     L.push([esc(a.meta.contrato),esc(a.meta.proc),"","MÉDIA PROCESSO","","","","",fmt(mp),"","",band(mp).label,st].join(";"));
@@ -782,9 +841,12 @@ function tabelaNotas(list){
 }
 function tabelaNaoConf(list){
   let L=["TABELA DE NÃO CONFORMIDADES","Contrato;Nº Processo;Disciplina;Auditor;Coordenador;Gestor;Bloco;Ofensor macro (categoria);Peso;Pergunta;Observação"]; let any=false;
-  list.forEach(a=>{ GRUPOS.forEach(g=>{ if(isNA(a,g.id))return; critsVis(a,g).forEach(c=>{ const x=getCell(a,c.id);
+  list.forEach(a=>{ const leg=isLegacy(a); grupos(a).forEach(g=>{ if(isNA(a,g.id))return; critsVis(a,g).forEach(c=>{ const x=getCell(a,c.id);
     if(x.v==="nc"){ any=true;
-      L.push([esc(a.meta.contrato),esc(a.meta.proc),esc(g.nome),esc((a.auditores&&a.auditores[g.id])||""),esc((a.coordDisc&&a.coordDisc[g.id])||""),esc((a.gestores&&a.gestores[g.id])||""),c.etapa,esc(c.cat||""),(+c.peso||0),esc(c.t),esc(x.obs)].join(";")); }
+      const bloco=leg?(c.sub||""):(c.etapa||"");
+      const macro=leg?((x.of!=null&&c.of[x.of])?(c.of[x.of].t+" ("+IMPLABEL[c.of[x.of].i]+")"):"(sem ofensor)"):(c.cat||"");
+      const peso=leg?"":(+c.peso||0);
+      L.push([esc(a.meta.contrato),esc(a.meta.proc),esc(g.nome),esc((a.auditores&&a.auditores[g.id])||""),esc((a.coordDisc&&a.coordDisc[g.id])||""),esc((a.gestores&&a.gestores[g.id])||""),bloco,esc(macro),peso,esc(c.t),esc(x.obs)].join(";")); }
   }); }); });
   if(!any) L.push("(nenhuma não conformidade registrada)");
   return L;
@@ -807,11 +869,11 @@ async function init(){
   $("#n-contratoadd").onclick=()=>addContrato($("#n-contrato"));
   $("#newClose").onclick=$("#newCancel").onclick=()=>$("#newDlg").close();
   $("#newCreate").onclick=()=>{ const id=uid();
-    store.audits[id]={id,createdAt:Date.now(),finalized:false,answers:{},gestores:{},coordDisc:{},auditores:{},na:{},concluded:{},meta:{
+    store.audits[id]={id,schema:"v2",createdAt:Date.now(),finalized:false,answers:{},gestores:{},coordDisc:{},auditores:{},na:{},concluded:{},meta:{
       contrato:$("#n-contrato").value,proc:$("#n-proc").value.trim(),data:$("#n-data").value}};
     $("#newDlg").close(); persistAudit(id); openAudit(id);
   };
-  $("#btnFinalize").onclick=()=>{ const a=store.audits[currentId]; const g=disc(activeDisc);
+  $("#btnFinalize").onclick=()=>{ const a=store.audits[currentId]; const g=discL(a,activeDisc);
     const goDash=()=>{ currentId=null; $("#viewAudit").classList.add("hidden"); $("#viewDash").classList.remove("hidden"); renderDash(); window.scrollTo(0,0); };
     if(isNA(a,g.id)){ goDash(); return; }
     if(discConcluida(a,g.id)){ delete a.concluded[g.id]; persistField("concluded/"+g.id,null,true); paintAll(); return; }
